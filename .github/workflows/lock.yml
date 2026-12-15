@@ -1,0 +1,34 @@
+name: lock
+
+# Installs requirements.lock with the real setup script on every supported platform and Python.
+# Runs only when the lock changes, because it downloads about 90 MB per job. No model is downloaded.
+on:
+  push:
+    paths:
+      - requirements.lock
+      - tools/lock/**
+      - skills/transcribe/scripts/local_transcribe/install.py
+      - .github/workflows/lock.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-26.04, windows-2025, macos-26]
+        python: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the runtime environment from requirements.lock
+        run: python skills/transcribe/scripts/setup_env.py env --data-dir "$RUNNER_TEMP/lt" --yes
