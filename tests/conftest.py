@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -73,3 +74,111 @@ def make_transcript(**overrides) -> Transcript:
 @pytest.fixture
 def transcript() -> Transcript:
     return make_transcript()
+
+
+# --- A stand-in for faster-whisper, shaped like its Segment, Word and TranscriptionInfo. ---
+
+
+class FakeAudioError(Exception):
+    """Plays the role of av.error.FFmpegError; its message carries the path, like PyAV's do."""
+
+
+def fw_word(start, end, word, probability):
+    return SimpleNamespace(start=start, end=end, word=word, probability=probability)
+
+
+def fw_segment(start, end, text, words):
+    return SimpleNamespace(start=start, end=end, text=text, words=words)
+
+
+def default_fw_segments():
+    return [
+        fw_segment(
+            0.0,
+            1.0,
+            " Merhaba dünya.",
+            [fw_word(0.0, 0.5, " Merhaba", 0.9), fw_word(0.5, 1.0, " dünya.", 0.4)],
+        )
+    ]
+
+
+class FakeModel:
+    def __init__(self, backend, device):
+        self.backend = backend
+        self.device = device
+
+    def transcribe(self, audio, **kwargs):
+        b = self.backend
+        b.transcribe_calls.append({"audio": audio, "device": self.device, **kwargs})
+        if b.audio_error is not None:
+            raise b.audio_error
+        if b.language_error and kwargs.get("language") is not None:
+            raise ValueError(f"'{kwargs['language']}' is not a valid language code")
+        info = SimpleNamespace(language=b.language, language_probability=0.97, duration=b.duration)
+
+        def generate():
+            if b.fail_on == self.device and b.fail_at == "iterate":
+                raise RuntimeError("Library cublas64_12.dll is not found or cannot be loaded")
+            if b.internal_error is not None:
+                raise b.internal_error
+            yield from b.segments
+
+        return generate(), info
+
+
+class FakeBackend:
+    def __init__(
+        self,
+        cuda_count=0,
+        fail_on=None,
+        fail_at="iterate",
+        segments=None,
+        audio_error=None,
+        language_error=False,
+        internal_error=None,
+        language="tr",
+        duration=1.0,
+    ):
+        self.cuda_count = cuda_count
+        self.fail_on = fail_on
+        self.fail_at = fail_at
+        self.segments = default_fw_segments() if segments is None else segments
+        self.audio_error = audio_error
+        self.language_error = language_error
+        self.internal_error = internal_error
+        self.language = language
+        self.duration = duration
+        self.loads = []
+        self.transcribe_calls = []
+
+    def cuda_device_count(self):
+        return self.cuda_count
+
+    def load_model(self, model_path, device, compute_type):
+        self.loads.append((model_path, device, compute_type))
+        if self.fail_on == device and self.fail_at == "load":
+            raise RuntimeError("CUDA failed with error no CUDA-capable device is detected")
+        return FakeModel(self, device)
+
+    def is_audio_error(self, exc):
+        return isinstance(exc, FakeAudioError)
+
+
+@pytest.fixture
+def models_dir(tmp_path):
+    """A models directory holding a fake 'small' model."""
+    root = tmp_path / "data" / "models"
+    small = root / "small"
+    small.mkdir(parents=True)
+    (small / "config.json").write_text("{}", encoding="utf-8")
+    (small / "model.bin").write_bytes(b"\0")
+    return root
+
+
+@pytest.fixture
+def audio_file(tmp_path):
+    folder = tmp_path / "Gizli Klasör"
+    folder.mkdir()
+    path = folder / "Ses Kaydı ğüşiöç-7f3a.wav"
+    path.write_bytes(b"RIFF fake audio")
+    return path
