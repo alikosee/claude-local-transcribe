@@ -11,7 +11,7 @@ select = ["E", "F", "W", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["skills/transcribe/scripts"]
+pythonpath = ["skills/transcribe/scripts", "tools"]
 markers = ["integration: needs the runtime environment and downloaded models"]
 addopts = "-m 'not integration'"
 
