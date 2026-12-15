@@ -129,6 +129,19 @@ kaydın süresi, dil, model, cihaz, hassasiyet.
 6. faster-whisper'ın bağımlılık listesi (`ctranslate2`, `huggingface_hub`, `tokenizers`, `onnxruntime`, `av` beklenir;
    kesin liste paketin kendi metadata'sından okunur).
 
+**Sonuçlar (2026-12-15, geliştirme bilgisayarı):**
+
+- (3) Kurulu ortam Windows x64, Python 3.11.9 ile 329.350.530 bayt (329,4 MB, 5.505 dosya). İnen paketler yaklaşık
+  92,4 MB (PyPI dosya boyutları).
+- (4) Denendi, çalışmadı: CTranslate2 4.9.3 bir CUDA aygıtı görüyor; float16 çeviri "Library cublas64_12.dll is not
+  found or cannot be loaded" hatası veriyor. cuDNN 9 (`cudnn64_9.dll`) pakette geliyor, cuBLAS gelmiyor. PyPI'deki
+  `nvidia-cublas-cu12` 12.9.3.13 yalnız Linux için yayımlanmış. Kullanıcı 1.0'da CUDA Toolkit kurulmamasına karar
+  verdi; ekran kartı "test edilmedi" diye yazılır.
+- (5) Python 3.12 ve 3.13: kilit dosyasından kurulum CI'da denenir (`lock.yml`); modelle çalıştırma denenmedi.
+- (6) faster-whisper 1.2.1 Requires-Dist: `ctranslate2<5,>=4.0`, `huggingface-hub>=0.21`, `tokenizers<1,>=0.13`,
+  `onnxruntime<2,>=1.14`, `av>=11`, `tqdm` (PyPI JSON). Kilitlenmiş tam liste: `requirements.lock`, 28 paket.
+- (1) ve (2) `docs/benchmarks.md` dosyasındadır.
+
 ---
 
 ## 5. Mimari
@@ -148,39 +161,42 @@ scripts/transcribe.py  (ayrı ortamda, çevrimdışı)
 çıktı: standart çıktı (varsayılan) ya da --out klasörüne txt / json / srt
 ```
 
-### 5.1 Klasör yapısı (öneri)
+### 5.1 Klasör yapısı
 
 ```
 claude-local-transcribe/
 ├── .claude-plugin/
-│   ├── plugin.json
+│   ├── plugin.json               # eklenti adı: local-transcribe (§10 P1)
 │   └── marketplace.json
+├── .claude/CLAUDE.md             # bu depoda çalışan Claude oturumları için kurallar
 ├── skills/
 │   └── transcribe/
 │       ├── SKILL.md
-│       ├── reference.md          # seçenekler, hata kodları, sorun giderme (gerekince yüklenir)
+│       ├── reference.md          # seçenekler, çıkış kodları, sorun giderme (gerekince yüklenir)
 │       └── scripts/
-│           └── transcribe.py
-├── scripts/
-│   └── setup.py                  # ayrı ortamı kurar, modeli indirir (yalnız kullanıcı isteyince)
-├── requirements.in               # doğrudan bağımlılık: faster-whisper==<sabit>
+│           ├── transcribe.py     # giriş: çeviri
+│           ├── setup_env.py      # giriş: kurulum (env / model / check)
+│           └── local_transcribe/ # errors, transcript, render, engine, cli, models, install
 ├── requirements.lock             # tam liste, sürüm + karma (--require-hashes)
-├── tests/
-│   ├── test_cli.py               # modelsiz birim testleri
-│   ├── test_output.py
-│   ├── test_privacy.py           # çıktıda yol ya da ad sızmadığını denetler
-│   └── fixtures/                 # yalnız sentezlenmiş ya da kamuya açık ses
+├── requirements-dev.in / .lock   # pytest ve ruff, karmalı
+├── tools/
+│   ├── lock/pyproject.toml       # yalnız kilit üretmek için, kurulmayan proje; uv.lock yanında
+│   └── benchmark.py              # §4 ölçümleri
+├── tests/                        # modelsiz birim testleri; tests/integration/ modelli testler
 ├── docs/
-│   └── benchmarks.md             # ölçüm koşulları ve sonuçları
-├── .github/workflows/test.yml
-├── CLAUDE.md                     # bu depoda çalışan Claude oturumları için kurallar
-├── README.md                     # İngilizce
-├── README.tr.md                  # Türkçe
-├── CHANGELOG.md
-├── SECURITY.md
-├── LICENSE
-└── .gitignore
+│   ├── design.md
+│   ├── benchmarks.md             # ölçüm koşulları ve sonuçları
+│   └── plans/                    # uygulama planı
+├── .github/workflows/            # test.yml, lock.yml
+├── pyproject.toml                # yalnız ruff ve pytest ayarları
+├── README.md / README.tr.md
+├── CHANGELOG.md, SECURITY.md, LICENSE
+└── .gitignore, .gitattributes
 ```
+
+Kurulum betiği `scripts/setup.py` yerine `skills/transcribe/scripts/setup_env.py` oldu: model tablosunu çeviri koduyla
+paylaşır ve SKILL.md'de `${CLAUDE_SKILL_DIR}` ile çağrılır. CLAUDE.md kökte değil `.claude/` altındadır, çünkü
+`claude plugin validate --strict` eklenti kökündeki CLAUDE.md'yi uyarı sayar.
 
 ### 5.2 SKILL.md tasarımı
 
@@ -190,7 +206,7 @@ name: transcribe
 description: Transcribes a local audio file to text on this computer with faster-whisper, fully offline after setup, so Claude can read what was said. Use when the user runs /transcribe with an audio file.
 argument-hint: <audio-file> [--model small|turbo|large-v3] [--language tr|en|auto]
 disable-model-invocation: true
-allowed-tools: Bash(...)        # yalnız ayrı ortamın Python'u ve bu skill'in betikleri; kesin desen planda
+allowed-tools: Bash("${CLAUDE_PLUGIN_DATA}/venv/Scripts/python.exe" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" *) Bash("${CLAUDE_PLUGIN_DATA}/venv/bin/python" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" *)
 license: MIT                    # §10 K2
 ---
 ```
@@ -215,7 +231,7 @@ transcribe.py AUDIO
   --format {txt,json,srt}                             varsayılan: txt
   --out DIR                                           verilmezse standart çıktı
   --low-confidence FLOAT                              varsayılan: 0.5 (altındaki kelimeler işaretlenir)
-  --models-dir DIR                                    varsayılan: ${CLAUDE_PLUGIN_DATA}/models
+  --models-dir DIR                                    varsayılan: ortamın yanındaki models/ (<data>/models)
 ```
 
 **Çıktı (txt):**
@@ -227,13 +243,16 @@ transcribe.py AUDIO
 ```
 
 - `⟨…?⟩` güveni `--low-confidence` değerinin altında kalan kelimeleri gösterir.
-- Başlıkta dosya adı ve yolu **yoktur**. Gerekirse kaydın SHA-256 değerinin ilk 12 hanesi yazılır.
+- Başlıkta dosya adı ve yolu **yoktur**.
+- `${CLAUDE_PLUGIN_DATA}` Bash komutlarına ortam değişkeni olarak geçmez, yalnız SKILL.md metninde yerine konur
+  (code.claude.com/docs/en/plugins-reference). Bu yüzden betik modeller klasörünü kendi ortamının konumundan bulur.
 
 **Çıkış kodları:**
 
 | Kod | Anlam |
 |---|---|
 | 0 | Başarılı |
+| 1 | Beklenmeyen iç hata (iz kaydı basılmaz; yolu içerebilir) |
 | 2 | Hatalı kullanım |
 | 3 | Ortam kurulu değil |
 | 4 | Model yerelde yok ve çevrimdışı mod açık |
@@ -242,13 +261,14 @@ transcribe.py AUDIO
 
 **Ayarlar:** VAD açık (`vad_filter=True`), `beam_size=5`, `word_timestamps=True`.
 
-### 5.4 Kurulum (`scripts/setup.py`)
+### 5.4 Kurulum (`skills/transcribe/scripts/setup_env.py`)
 
-1. Ortam `${CLAUDE_PLUGIN_DATA}/venv` klasörüne kurulur. Eklenti dışında kullanılırsa `--prefix` ile başka bir yer
-   verilir.
-2. Paketler `pip install --require-hashes -r requirements.lock` ile kurulur. Kilit dosyası desteklenen her işletim
-   sistemi için tekerleklerin karmalarını içerir; nasıl üretileceği planda kesinleşir.
-3. Model `huggingface_hub` ile `--models-dir` klasörüne iner. Önce model adı ve boyutu yazılır, sonra iner.
+1. Ortam `<data>/venv` klasörüne kurulur; `<data>` `--data-dir` ile verilir (eklentide `${CLAUDE_PLUGIN_DATA}`).
+2. Paketler `pip install --require-hashes --only-binary :all: -r requirements.lock` ile kurulur. Kilit dosyası
+   `tools/lock/` projesinden uv ile üretilir (`uv lock` + `uv export`); Windows x64, macOS arm64 ve Linux x64 için
+   tekerlek zorunludur (`required-environments`).
+3. Model `huggingface_hub.snapshot_download` ile `<data>/models/<ad>` klasörüne, sabit bir commit'ten iner. Önce
+   model adı, kaynağı ve kesin boyutu yazılır, sonra iner.
 4. Kurulum bitince bir denetim yapılır: model yüklenir, kısa bir deneme sesi çevrilir, sonuç yazılır.
 5. Betik hiçbir şeyi sessizce kurmaz. `--yes` verilmezse ne ineceğini listeler ve durur.
 
@@ -339,6 +359,11 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
   onaylandıktan sonra yapılır; gerçek boyutlar indirmeden önce kullanıcıya yazılır.
 - 2026-12-15 — **K5. CI:** evet. GitHub Actions üzerinde Windows, Ubuntu ve macOS'ta modelsiz birim testleri. Bu
   bilgisayara bir şey kurulmaz.
+- 2026-12-15 — **P1. Eklenti adı:** `local-transcribe`. `claude-` ile başlayan adlar ayrılmıştır (`claude plugin
+  validate`, 2.1.346). Depo adı `claude-local-transcribe` kalır. Komut `/local-transcribe:transcribe`.
+- 2026-12-15 — **P2. Intel Mac desteklenmez.** onnxruntime 1.24.1'den beri macOS x86_64 tekerleği yayımlamıyor.
+- 2026-12-15 — **P3. Python 3.11–3.13.** Modelli testler 3.11 ile; 3.12 ve 3.13 CI'da kurulum ve birim testleriyle.
+- 2026-12-15 — **Ekran kartı:** 1.0'da CUDA Toolkit kurulmaz; ekran kartı "denendi, test edilmedi" diye yazılır (§4).
 
 ---
 
@@ -372,5 +397,5 @@ Bu proje bağımsızdır; kullanıcının şu kuralları geçerlidir. Bu bilgisa
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Depoyu herkese açık yapmak kullanıcının işidir.
 6. Kullanıcının ses kayıtları, metinleri, adı ve e-postası depoya, loglara ve testlere girmez.
 7. Kullanıcının başlattığı süreçler durdurulmaz.
-8. Satır sonları korunur. Yeni dosyalar LF; `.gitattributes` planda kararlaştırılır.
+8. Satır sonları korunur. Yeni dosyalar LF; `.gitattributes` her metin dosyasını LF tutar.
 9. Claude API kullanılmaz.

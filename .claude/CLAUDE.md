@@ -1,6 +1,6 @@
 # claude-local-transcribe
 
-A Claude Code plugin with one skill, `/transcribe`. It turns a local audio file into text on the user's own
+A Claude Code plugin (`local-transcribe`) with one skill, `/transcribe`. It turns a local audio file into text on the user's own
 computer with faster-whisper. After setup it works fully offline. The repository is public, so code, docs and
 tests must be release quality.
 
@@ -9,7 +9,7 @@ tests must be release quality.
 - `docs/design.md` is the single source of truth: scope, architecture, decisions (§10), acceptance criteria (§11).
   Read the relevant sections before any task.
 - When a decision is made or a value is measured, update `docs/design.md` in the same change.
-- Current phase: **design**. There is no plan and no code yet.
+- Current phase: **implementation** of `docs/plans/2026-12-15-v1-implementation.md` on branch `feat/v1.0.0`.
 
 ## Workflow
 
@@ -59,4 +59,11 @@ tests must be release quality.
   `${CLAUDE_PLUGIN_ROOT}`.
 - Keep `SKILL.md` short (under 150 lines); details go in `reference.md`.
 
-<!-- Commands (test, lint, plugin validate) are added here once the plan fixes them. -->
+## Commands (Windows, from the repository root)
+
+- Unit tests: `.venv\Scripts\python -m pytest`
+- Lint and format: `.venv\Scripts\ruff check .` and `.venv\Scripts\ruff format --check .`
+- Tests with real models: `$env:LT_DATA_DIR = ".data"; .venv\Scripts\python -m pytest -m integration`
+- Plugin check: `claude plugin validate . --strict` (the git-ignored `CLAUDE.local.md` adds one local warning;
+  run it on a clean copy of the tracked files to see the CI result)
+- Runtime lock: see README.md, "Updating dependencies". Never edit `requirements.lock` by hand.

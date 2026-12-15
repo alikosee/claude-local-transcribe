@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+- `/transcribe` skill: transcribes a local audio file with faster-whisper 1.2.1, offline after
+  setup, and marks low-confidence words as `⟨…?⟩`.
+- Output formats `txt`, `json` and `srt`; `--out` writes a file instead of printing and never
+  overwrites.
+- `--device auto` uses an NVIDIA GPU when it works and falls back to the CPU otherwise.
+- Setup script with `env`, `model` and `check` steps. Nothing is installed or downloaded without
+  `--yes`.
+- `requirements.lock` with SHA-256 hashes for Windows x64, macOS arm64 and Linux x64 on
+  Python 3.11–3.13. Six models pinned to Hugging Face commits.
+- Privacy tests: no path or file name in output or errors, no network calls while transcribing.
+- CI: lint, unit tests on three operating systems, plugin validation, lock installation on three
+  operating systems and three Python versions.
