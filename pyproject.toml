@@ -1,0 +1,16 @@
+# Tool settings only. This repository is a Claude Code plugin, not an installable Python package.
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+# Plan documents hold illustrative snippets, not source code.
+extend-exclude = ["docs/plans"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["skills/transcribe/scripts"]
+markers = ["integration: needs the runtime environment and downloaded models"]
+addopts = "-m 'not integration'"

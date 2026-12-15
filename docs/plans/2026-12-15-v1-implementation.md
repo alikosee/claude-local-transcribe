@@ -134,7 +134,7 @@ Tasarımdan iki sapma vardır; Görev 12'de `docs/design.md` güncellenir:
 
 ---
 
-### Görev 1: Geliştirme ortamı ve depo temeli
+### Task 1: Geliştirme ortamı ve depo temeli
 
 **Dosyalar:**
 - Oluştur: `pyproject.toml`, `requirements-dev.in`, `requirements-dev.lock`, `LICENSE`, `tests/test_smoke.py`,
@@ -173,7 +173,7 @@ Tasarımdan iki sapma vardır; Görev 12'de `docs/design.md` güncellenir:
 
 ---
 
-### Görev 2: Veri sınıfları, hata kodları ve çıktı biçimleri
+### Task 2: Veri sınıfları, hata kodları ve çıktı biçimleri
 
 **Dosyalar:**
 - Oluştur: `local_transcribe/errors.py`, `local_transcribe/transcript.py`, `local_transcribe/render.py`
@@ -266,7 +266,7 @@ atılmış) + `?⟩` olur. Sonuç `strip()` edilir. Sözcük listesi boşsa `seg
 
 ---
 
-### Görev 3: Çeviri motoru (Backend, cihaz seçimi, hata eşleme)
+### Task 3: Çeviri motoru (Backend, cihaz seçimi, hata eşleme)
 
 **Dosyalar:**
 - Oluştur: `local_transcribe/engine.py`
@@ -346,7 +346,7 @@ segmentler üreteçtir ve asıl çeviri yineleme sırasında olur):
 
 ---
 
-### Görev 4: Komut satırı, giriş betiği ve gizlilik
+### Task 4: Komut satırı, giriş betiği ve gizlilik
 
 **Dosyalar:**
 - Oluştur: `local_transcribe/cli.py`, `skills/transcribe/scripts/transcribe.py`
@@ -408,7 +408,7 @@ Ayrıca:
 
 ---
 
-### Görev 5: Çalışma ortamı kilit dosyası
+### Task 5: Çalışma ortamı kilit dosyası
 
 **Dosyalar:**
 - Oluştur: `requirements.in`, `uv.toml`, `requirements.lock`
@@ -447,7 +447,7 @@ Ayrıca:
 
 ---
 
-### Görev 6: Kurulum betiği (ortam, model, denetim)
+### Task 6: Kurulum betiği (ortam, model, denetim)
 
 **Dosyalar:**
 - Oluştur: `local_transcribe/models.py`, `local_transcribe/install.py`, `skills/transcribe/scripts/setup_env.py`
@@ -503,7 +503,7 @@ Alt komutlar (her birinde `--data-dir DIR` zorunludur):
 
 ---
 
-### Görev 7: Eklenti dosyaları ve SKILL.md
+### Task 7: Eklenti dosyaları ve SKILL.md
 
 **Dosyalar:**
 - Oluştur: `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `skills/transcribe/SKILL.md`,
@@ -559,7 +559,7 @@ Alt komutlar (her birinde `--data-dir DIR` zorunludur):
 
 ---
 
-### Görev 8: Gerçek kurulum ve modelli testler (bu bilgisayar)
+### Task 8: Gerçek kurulum ve modelli testler (bu bilgisayar)
 
 **Dosyalar:**
 - Oluştur: `tests/integration/test_transcribe_integration.py`
@@ -589,7 +589,7 @@ Alt komutlar (her birinde `--data-dir DIR` zorunludur):
 
 ---
 
-### Görev 9: Ölçümler ve varsayılan model (K3, §4)
+### Task 9: Ölçümler ve varsayılan model (K3, §4)
 
 **Dosyalar:**
 - Oluştur: `tools/benchmark.py`, `docs/benchmarks.md`
@@ -617,7 +617,7 @@ Alt komutlar (her birinde `--data-dir DIR` zorunludur):
 
 ---
 
-### Görev 10: Uçtan uca deneme (Claude Code içinde)
+### Task 10: Uçtan uca deneme (Claude Code içinde)
 
 - [ ] **Adım 1: A5 onayını al.** Ne yapılacağını yaz: yerel mağaza `claude plugin marketplace add D:\GitHub\claude-local-transcribe`,
   sonra `claude plugin install local-transcribe@local-transcribe`, ardından seçilen varsayılan modelin eklentinin
@@ -635,7 +635,7 @@ Alt komutlar (her birinde `--data-dir DIR` zorunludur):
 
 ---
 
-### Görev 11: CI (GitHub Actions)
+### Task 11: CI (GitHub Actions)
 
 **Dosyalar:**
 - Oluştur: `.github/workflows/test.yml`, `.github/workflows/lock.yml`
@@ -676,7 +676,7 @@ Maliyet notu: Depo private olduğu sürece GitHub Free hesabın aylık ücretsiz
 
 ---
 
-### Görev 12: Belgeler ve tasarımın güncellenmesi
+### Task 12: Belgeler ve tasarımın güncellenmesi
 
 **Dosyalar:**
 - Oluştur: `README.md` (İngilizce), `README.tr.md`, `CHANGELOG.md` (Keep a Changelog biçimi), `SECURITY.md`
@@ -705,7 +705,7 @@ Maliyet notu: Depo private olduğu sürece GitHub Free hesabın aylık ücretsiz
 
 ---
 
-### Görev 13: Bağımsız son inceleme ve kabul
+### Task 13: Bağımsız son inceleme ve kabul
 
 - [ ] **Adım 1: Bağımsız inceleme.** Bütün dal superpowers:requesting-code-review ile, yeni bir bağlamla incelenir.
   Bulgular düzeltilir ya da gerekçesiyle `docs/review-1.0.0.md` dosyasına yazılır.

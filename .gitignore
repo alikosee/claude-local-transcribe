@@ -6,3 +6,12 @@ sesli-soru-cevaplari/
 
 # Old copy of the design document; docs/design.md is the single source
 tasarım/
+
+# Local environments and data (development)
+.venv/
+.data/
+
+# Python and tool caches
+__pycache__/
+.pytest_cache/
+.ruff_cache/
