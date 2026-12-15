@@ -1,0 +1,79 @@
+"""The plugin manifest, the marketplace entry and the skill's front matter."""
+
+import json
+from pathlib import Path
+
+import local_transcribe
+
+ROOT = Path(__file__).parents[1]
+SKILL = ROOT / "skills" / "transcribe" / "SKILL.md"
+REFERENCE = ROOT / "skills" / "transcribe" / "reference.md"
+
+
+def front_matter(path: Path) -> tuple[dict[str, str], list[str]]:
+    """Parse simple `key: value` front matter; returns it and the body lines."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    assert lines[0] == "---"
+    end = lines.index("---", 1)
+    fields = {}
+    for line in lines[1:end]:
+        key, _, value = line.partition(":")
+        fields[key.strip()] = value.strip()
+    return fields, lines[end + 1 :]
+
+
+def test_plugin_json_fields():
+    data = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
+    assert data["name"] == "local-transcribe"
+    assert data["version"] == local_transcribe.__version__
+    assert data["license"] == "MIT"
+    assert data["author"] == {"name": "alikosee", "url": "https://github.com/alikosee"}
+    assert data["repository"] == "https://github.com/alikosee/claude-local-transcribe"
+
+
+def test_marketplace_lists_plugin_with_same_name():
+    data = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
+    assert data["name"] == "local-transcribe"
+    assert data["owner"] == {"name": "alikosee"}
+    assert [p["name"] for p in data["plugins"]] == ["local-transcribe"]
+    assert data["plugins"][0]["source"] == "./"
+
+
+def test_skill_frontmatter():
+    fields, _ = front_matter(SKILL)
+    assert fields["name"] == "transcribe"
+    assert fields["disable-model-invocation"] == "true"
+    assert fields["license"] == "MIT"
+    assert "transcribe.py" in fields["allowed-tools"]
+    assert "setup_env.py" not in fields["allowed-tools"]
+    assert len(fields["description"]) <= 1024
+
+
+def test_skill_body_under_150_lines():
+    _, body = front_matter(SKILL)
+    assert len(body) < 150
+
+
+def test_skill_body_states_the_rules():
+    text = SKILL.read_text(encoding="utf-8")
+    assert "⟨" in text
+    assert "Never write the audio file's path or name" in text
+    assert "explicit yes" in text
+    assert "timeout" in text and "--out" in text
+
+
+def test_skill_runs_commands_exactly_as_allowed():
+    fields, body = front_matter(SKILL)
+    text = "\n".join(body)
+    for python in ("venv/Scripts/python.exe", "venv/bin/python"):
+        command = (
+            f'"${{CLAUDE_PLUGIN_DATA}}/{python}" "${{CLAUDE_SKILL_DIR}}/scripts/transcribe.py"'
+        )
+        assert f"Bash({command} *)" in fields["allowed-tools"]
+        assert command in text
+
+
+def test_reference_lists_every_exit_code():
+    text = REFERENCE.read_text(encoding="utf-8")
+    for code in range(7):
+        assert f"| {code} |" in text

@@ -1,0 +1,14 @@
+{
+  "name": "local-transcribe",
+  "owner": {
+    "name": "alikosee"
+  },
+  "description": "Offline, on-device audio transcription for Claude Code.",
+  "plugins": [
+    {
+      "name": "local-transcribe",
+      "source": "./",
+      "description": "Transcribe audio files on your own computer with faster-whisper. Offline after setup: your audio never leaves your machine."
+    }
+  ]
+}

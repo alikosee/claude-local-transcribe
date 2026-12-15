@@ -1,0 +1,87 @@
+---
+name: transcribe
+description: Transcribes a local audio file to text on this computer with faster-whisper, fully offline after setup, so Claude can read what was said. Use when the user runs /transcribe with an audio file.
+argument-hint: <audio-file> [--model small|turbo|large-v3] [--language tr|en|auto]
+disable-model-invocation: true
+allowed-tools: Bash("${CLAUDE_PLUGIN_DATA}/venv/Scripts/python.exe" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" *) Bash("${CLAUDE_PLUGIN_DATA}/venv/bin/python" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" *)
+license: MIT
+---
+
+# Transcribe a local audio file
+
+The user ran this skill with: `$ARGUMENTS`
+
+Everything happens on this computer. The audio, the transcript and the file name never leave it.
+
+## Rules
+
+1. Install or download nothing without the user's explicit yes in this conversation. Show what
+   will be installed and how large it is first.
+2. Never write the audio file's path or name in your reply, unless the user asks for it.
+3. Words shown as `⟨…?⟩` were heard with low confidence. List them separately and say they are
+   uncertain. Never replace them with your own guess.
+4. Do not pass the audio or the transcript to any other tool or service.
+
+## Paths
+
+- Data folder: `${CLAUDE_PLUGIN_DATA}`
+- The environment's Python:
+  - Windows: `${CLAUDE_PLUGIN_DATA}/venv/Scripts/python.exe`
+  - macOS and Linux: `${CLAUDE_PLUGIN_DATA}/venv/bin/python`
+- Scripts: `${CLAUDE_SKILL_DIR}/scripts/transcribe.py` and `${CLAUDE_SKILL_DIR}/scripts/setup_env.py`
+- Models: `${CLAUDE_PLUGIN_DATA}/models/<model>/`
+
+## Steps
+
+### 1. Read the request
+
+If `$ARGUMENTS` names no audio file, ask which file to transcribe and stop. Keep any options the
+user gave (`--model`, `--language`, `--format`, `--device`, `--low-confidence`) for step 4. The
+model is the one in `--model`, otherwise `small`.
+
+### 2. Check the setup
+
+Check that the environment's Python for this system exists, and that
+`${CLAUDE_PLUGIN_DATA}/models/<model>/model.bin` exists. If both exist, go to step 4.
+
+### 3. Set up, only with consent
+
+1. Find Python 3.11, 3.12 or 3.13: on Windows `py -3.11` (or `-3.12`, `-3.13`); elsewhere
+   `python3.11`, `python3.12` or `python3.13`. If none exists, tell the user that one of these
+   is required and stop.
+2. Run the dry runs with that Python. They install and download nothing:
+   - `<python> "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" env --data-dir "${CLAUDE_PLUGIN_DATA}"`
+     (skip it if the environment already exists)
+   - `<python> "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" model <model> --data-dir "${CLAUDE_PLUGIN_DATA}"`
+3. Show the user what they print: the packages, the model, its size and its source. Ask for an
+   explicit yes. If the answer is not yes, stop.
+4. After yes, run the `env` command with `--yes` (same Python). Then run the `model` command and
+   `check <model> --data-dir "${CLAUDE_PLUGIN_DATA}"` with the environment's Python. The model
+   command takes `--yes`; check does not.
+5. If a step fails, show its error and stop. Troubleshooting is in `reference.md`.
+
+### 4. Transcribe
+
+Run exactly one of these, with the audio path in double quotes and the user's options after it:
+
+- Windows: `"${CLAUDE_PLUGIN_DATA}/venv/Scripts/python.exe" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" "<audio>" [options]`
+- macOS and Linux: `"${CLAUDE_PLUGIN_DATA}/venv/bin/python" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" "<audio>" [options]`
+
+- Use the Bash tool's longest timeout (600000 ms). On a CPU, large models can take longer than
+  the recording itself.
+- For a recording longer than about 10 minutes, ask the user for an output folder, add
+  `--out "<folder>"`, run the command in the background, and read the written file when it
+  finishes. Printed output that long can be cut off.
+- Without `--out`, the transcript is printed and nothing is written to disk.
+
+### 5. Handle errors
+
+If the exit code is not 0, follow the "Exit codes" table in `reference.md`. Report the message the
+script printed; it never contains the file's path or name.
+
+### 6. Reply
+
+1. Say in a few sentences what was said, in the language the user writes in.
+2. Mention the detected language, the model and the recording length from the first output line.
+3. List the `⟨…?⟩` passages under a short heading such as "Uncertain words", quoting them exactly.
+4. If the user asks for the full text, give it as transcribed, markers included.
