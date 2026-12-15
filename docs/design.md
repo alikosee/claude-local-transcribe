@@ -1,0 +1,376 @@
+# Yerel Ses Yazıya Çevirme Skill'i — Tasarım ve Geliştirme Özeti
+
+> Tarih: 2026-12-15 · Durum: **Tasarım** (plan yazılmadı, hiçbir şey kurulmadı)
+> Proje adı: **`claude-local-transcribe`** · Klasör: `D:\GitHub\claude-local-transcribe`
+> Kararlar: bu belgenin **§10** bölümünde (K1–K5 2026-12-15'te kapandı)
+
+Bu proje başka hiçbir projeye bağlı değildir; bu belge (`docs/design.md`) onun tek kaynağıdır. Yeni kararlar §10'a
+yazılır. Belgede **teyitli** bilgi ile **ölçülecek** bilgi ayrı yazılmıştır; ölçülmemiş bir değer README'ye ya da
+koda gerçekmiş gibi yazılmaz.
+
+---
+
+## 1. Amaç
+
+Claude Code ses dosyasını doğrudan dinleyemez. Bu skill bir ses kaydını **bilgisayarın kendisinde** yazıya çevirir.
+Claude yazıyı okur ve kullanıcıya ne anladığını söyler.
+
+- Kayıt, metin ve dosya adı bilgisayardan **çıkmaz**.
+- İnternet yalnız kurulumda kullanılır: paketler ve model bir kez iner. Sonra skill çevrimdışı çalışır.
+- Ücretli bir servis kullanılmaz; Claude API kullanılmaz.
+- Proje GitHub'da herkese açık sergilenecek. Kod, belge ve testler bu yüzden yayın kalitesinde olmalıdır.
+
+### Kapsam dışı (bilinçli olarak)
+
+- Bulut tabanlı çeviri servisleri.
+- Ses analizi, spektrogram, konuşmacı cinsiyeti tahmini, ses etiketleme. Yalnız konuşmayı yazıya çevirir.
+- Gerçek zamanlı mikrofon dinleme.
+- Konuşmacı ayırma (diarization). İleride ayrı bir sürüm olarak düşünülebilir.
+
+---
+
+## 2. Neden kendi skill'imiz
+
+Hazır bir örnek incelendi: `digituvacom/claude-listen-audio`, 2026-12-15'te yalnız okunarak incelendi. Zararlı kod
+bulunmadı; kendi ağ çağrısı yok. Yine de şu nedenlerle kendi skill'imizi yazıyoruz:
+
+| Konu | Hazır skill | Bizim skill |
+|---|---|---|
+| Kurulum | Sistem Python'una, sürüm sabitlenmeden | Ayrı ortam; sürümler ve karmalar sabit |
+| Devreye girme | "dinle" gibi geniş kelimelerle kendiliğinden | Yalnız `/transcribe` ile |
+| Çıktı | Dosyanın tam yolunu ve adını rapora yazar | Ad ve yol yazılmaz |
+| Kapsam | Ses analizi, grafik, cinsiyet tahmini, ek modeller | Yalnız yazıya çevirme |
+| Bağımlılık | librosa, matplotlib, soundfile, isteğe bağlı torch | Yalnız faster-whisper zinciri |
+| Güven | Yeni ve tanınmayan bir depo | Her satırı bizim; testli |
+
+---
+
+## 3. Teyitli bilgiler (kaynaklı)
+
+### 3.1 faster-whisper
+
+Kaynaklar: `github.com/SYSTRAN/faster-whisper` (README), `pypi.org/project/faster-whisper`, 2026-12-15'te okundu.
+
+| Bilgi | Değer |
+|---|---|
+| Son sürüm (PyPI) | 1.2.1, 2025-10-31. Daha yeni bir sürüm olup olmadığı planda yeniden denetlenir. |
+| Python | `>=3.9`. PyPI sınıflandırıcıları yalnız 3.9, 3.10, 3.11'i sayar. |
+| Lisans | MIT |
+| ffmpeg | Gerekmez. Ses PyAV ile çözülür; PyAV ffmpeg kütüphanelerini içinde getirir. |
+| Ekran kartı | CUDA 12 için cuBLAS ve cuDNN 9 ister. `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12` yolu README'de "yalnız Linux" diye geçer. |
+| Model kaynağı | Modeller adıyla yüklenince Hugging Face Hub'dan iner (`Systran/faster-whisper-*`). Model yerel bir klasörden de yüklenebilir. |
+| `turbo` eşlemesi | `utils.py` içinde `mobiuslabsgmbh/faster-whisper-large-v3-turbo`. Bu adres okunurken sayfa `dropbox-dash/...` adıyla geldi; taşınmış olabilir. Planda yeniden denetlenir. |
+
+**Kaynağın kendi ölçümleri** (13 dakikalık kayıt, `beam_size=5`):
+
+| Model | Cihaz | Hassasiyet | Süre | Bellek | Makine |
+|---|---|---|---|---|---|
+| small | İşlemci | int8 | 1 dk 42 sn | 1.477 MB RAM | Intel i7-12700K, 8 iş parçacığı |
+| small | İşlemci | fp32 | 2 dk 37 sn | 2.257 MB RAM | aynı |
+| small, `batch_size=8` | İşlemci | int8 | 51 sn | 3.608 MB RAM | aynı |
+| large-v2 | Ekran kartı | fp16 | 1 dk 03 sn | 4.525 MB VRAM | RTX 3070 Ti 8 GB, CUDA 12.4 |
+| large-v2 | Ekran kartı | int8 | 59 sn | 2.926 MB VRAM | aynı |
+| large-v2, `batch_size=8` | Ekran kartı | fp16 | 17 sn | 6.090 MB VRAM | aynı |
+
+**Model dosyası (`model.bin`) boyutları** (Hugging Face dosya sayfaları):
+
+| tiny | base | small | medium | turbo | large-v3 |
+|---|---|---|---|---|---|
+| 75,5 MB | 145 MB | 484 MB | 1,53 GB | 1,62 GB | 3,09 GB |
+
+### 3.2 Claude Code skill ve eklenti biçimi
+
+Kaynaklar: `code.claude.com/docs/en/skills`, `.../plugins/manifest-reference`, `.../plugins/create-marketplace`,
+`.../plugins/install`, `.../plugins/security`; 2026-12-15'te okundu.
+
+- **SKILL.md ön bilgi alanları:** `name`, `description`, `when_to_use`, `argument-hint`, `arguments`,
+  `disable-model-invocation`, `user-invocable`, `allowed-tools`, `disallowed-tools`, `model`, `effort`, `context`,
+  `agent`, `hooks`, `paths`, `shell`, `metadata`, `license`, `compatibility`.
+- **Uzunluk:** `description` ile `when_to_use` birlikte skill listesinde 1.536 karakterde kesilir. SKILL.md'nin
+  500 satırın altında kalması önerilir.
+- **Taşınabilirlik:** Claude Code dışında (claude.ai yüklemesi, Skills API) yalnız `name`, `description`, `license`,
+  `compatibility`, `metadata` ve `allowed-tools` kabul edilir. Başka bir alan orada hata verir.
+- **Eklenti:** `.claude-plugin/plugin.json` içinde zorunlu tek alan `name`'dir (kebab-case). Skill'ler
+  `skills/<ad>/SKILL.md` içinde durur ve `/eklenti-adı:skill-adı` diye çağrılır.
+- **Mağaza (marketplace):** `.claude-plugin/marketplace.json` içinde `name`, `owner.name` ve `plugins[]` zorunludur.
+  Her eklenti girdisinde `name` ve `source` bulunur.
+- **Yol değişkenleri:**
+  - `${CLAUDE_PLUGIN_ROOT}`: kurulu sürümün klasörü. Güncellemede değişir; buraya veri yazılmaz.
+  - `${CLAUDE_PLUGIN_DATA}`: güncellemelerde korunan veri klasörü.
+  - `${CLAUDE_SKILL_DIR}`: skill'in kendi klasörü.
+- **Doğrulama:** `claude plugin validate <yol>`.
+- **Kullanıcının kurması:** `/plugin marketplace add <sahip>/<depo>` ve ardından `/plugin install <eklenti>@<mağaza>`.
+  2.1.275 ve sonrasında tek adım da olur: `/plugin install <eklenti> --marketplace <sahip>/<depo>`.
+
+### 3.3 Geliştirme bilgisayarı (2026-12-15'te ölçüldü)
+
+| Parça | Değer |
+|---|---|
+| İşlemci | AMD Ryzen 7 7800X3D, 8 çekirdek / 16 iş parçacığı |
+| RAM | 31 GB |
+| Ekran kartı | NVIDIA RTX 5070 Ti, 16 GB, sürücü 610.88 |
+| Boş disk | C: 214 GB, D: 341 GB |
+| Python | 3.11 ve 3.12 (`py` başlatıcısıyla) |
+| Konuşma sentezi sesleri | Yalnız "Microsoft Zira Desktop" (en-US). Türkçe ses yok. |
+
+---
+
+## 4. Ölçülecek bilgiler (kaynakta yok)
+
+Bu değerler kurulumdan sonra geliştirme bilgisayarında ölçülür. README'ye ölçüm koşuluyla birlikte yazılır: makine,
+kaydın süresi, dil, model, cihaz, hassasiyet.
+
+1. small, turbo ve large-v3 için işlemcide süre ve en yüksek RAM.
+2. Ekran kartı çalışıyorsa aynı ölçümler ve en yüksek VRAM.
+3. Kurulu ortamın disk boyutu.
+4. RTX 5070 Ti desteği. Kurulu CTranslate2 sürümünün bu kartı desteklediği denenmeden yazılmaz. İlk sürüm işlemciyle
+   çalışır; ekran kartı "denendi / denenmedi" diye açıkça belirtilir.
+5. Python 3.12 ile çalışıp çalışmadığı. PyPI yalnız 3.11'e kadar sayıyor.
+6. faster-whisper'ın bağımlılık listesi (`ctranslate2`, `huggingface_hub`, `tokenizers`, `onnxruntime`, `av` beklenir;
+   kesin liste paketin kendi metadata'sından okunur).
+
+---
+
+## 5. Mimari
+
+```
+kullanıcı: /transcribe <ses dosyası> [seçenekler]
+    │
+    ▼
+SKILL.md  ── Claude'a ne yapacağını söyler
+    │   1. Ortam hazır mı? Değilse kurulumu ÖNERİR; kullanıcı onaylamadan kurmaz
+    │   2. transcribe.py'yi ayrı ortamın Python'uyla çalıştırır
+    │   3. Çıktıyı okur, kullanıcıya özetler; emin olunmayan kelimeleri ayrıca söyler
+    ▼
+scripts/transcribe.py  (ayrı ortamda, çevrimdışı)
+    │   faster-whisper → metin + zaman damgaları + kelime güven değerleri
+    ▼
+çıktı: standart çıktı (varsayılan) ya da --out klasörüne txt / json / srt
+```
+
+### 5.1 Klasör yapısı (öneri)
+
+```
+claude-local-transcribe/
+├── .claude-plugin/
+│   ├── plugin.json
+│   └── marketplace.json
+├── skills/
+│   └── transcribe/
+│       ├── SKILL.md
+│       ├── reference.md          # seçenekler, hata kodları, sorun giderme (gerekince yüklenir)
+│       └── scripts/
+│           └── transcribe.py
+├── scripts/
+│   └── setup.py                  # ayrı ortamı kurar, modeli indirir (yalnız kullanıcı isteyince)
+├── requirements.in               # doğrudan bağımlılık: faster-whisper==<sabit>
+├── requirements.lock             # tam liste, sürüm + karma (--require-hashes)
+├── tests/
+│   ├── test_cli.py               # modelsiz birim testleri
+│   ├── test_output.py
+│   ├── test_privacy.py           # çıktıda yol ya da ad sızmadığını denetler
+│   └── fixtures/                 # yalnız sentezlenmiş ya da kamuya açık ses
+├── docs/
+│   └── benchmarks.md             # ölçüm koşulları ve sonuçları
+├── .github/workflows/test.yml
+├── CLAUDE.md                     # bu depoda çalışan Claude oturumları için kurallar
+├── README.md                     # İngilizce
+├── README.tr.md                  # Türkçe
+├── CHANGELOG.md
+├── SECURITY.md
+├── LICENSE
+└── .gitignore
+```
+
+### 5.2 SKILL.md tasarımı
+
+```yaml
+---
+name: transcribe
+description: Transcribes a local audio file to text on this computer with faster-whisper, fully offline after setup, so Claude can read what was said. Use when the user runs /transcribe with an audio file.
+argument-hint: <audio-file> [--model small|turbo|large-v3] [--language tr|en|auto]
+disable-model-invocation: true
+allowed-tools: Bash(...)        # yalnız ayrı ortamın Python'u ve bu skill'in betikleri; kesin desen planda
+license: MIT                    # §10 K2
+---
+```
+
+- `disable-model-invocation: true`: skill kendiliğinden devreye girmez, yalnız `/transcribe` ile çalışır. Bu alan
+  Claude Code'a özgüdür; claude.ai yüklemesinde hata verir (§3.2). Hedef Claude Code eklentisidir; README bunu açıkça
+  söyler.
+- SKILL.md gövdesi kısa tutulur (<150 satır). Ayrıntılar `reference.md` dosyasındadır.
+- Gövdede Claude için kesin kurallar yer alır:
+  - Ortam yoksa kurmadan önce kullanıcıya ne ineceğini ve boyutunu söyler, onay ister.
+  - Metni özetlerken emin olunmayan kelimeleri ayrıca belirtir; kendi tahmini olarak doldurmaz.
+  - Dosya yolunu ve adını yanıtına gerekmedikçe yazmaz.
+
+### 5.3 `transcribe.py` komut satırı
+
+```
+transcribe.py AUDIO
+  --model {tiny,base,small,medium,turbo,large-v3}     varsayılan: ölçümden sonra seçilir (§10 K3)
+  --language {auto,tr,en,...}                         varsayılan: auto
+  --device {auto,cpu,cuda}                            varsayılan: auto (cuda yoksa cpu)
+  --compute-type {auto,int8,float16,float32}          varsayılan: auto (cpu→int8, cuda→float16)
+  --format {txt,json,srt}                             varsayılan: txt
+  --out DIR                                           verilmezse standart çıktı
+  --low-confidence FLOAT                              varsayılan: 0.5 (altındaki kelimeler işaretlenir)
+  --models-dir DIR                                    varsayılan: ${CLAUDE_PLUGIN_DATA}/models
+```
+
+**Çıktı (txt):**
+
+```
+# language: tr (0.98) · model: large-v3 · device: cpu/int8 · audio: 00:42 · elapsed: 00:31
+[00:00.0 → 00:05.2] Bu değer standart olsun ve ayarlanabilir olsun.
+[00:05.2 → 00:09.8] Sınır ⟨sıfır nokta yirmi iki?⟩ milimetre.
+```
+
+- `⟨…?⟩` güveni `--low-confidence` değerinin altında kalan kelimeleri gösterir.
+- Başlıkta dosya adı ve yolu **yoktur**. Gerekirse kaydın SHA-256 değerinin ilk 12 hanesi yazılır.
+
+**Çıkış kodları:**
+
+| Kod | Anlam |
+|---|---|
+| 0 | Başarılı |
+| 2 | Hatalı kullanım |
+| 3 | Ortam kurulu değil |
+| 4 | Model yerelde yok ve çevrimdışı mod açık |
+| 5 | Ses dosyası okunamadı ya da çözülemedi |
+| 6 | İstenen cihaz kullanılamıyor (ör. `--device cuda`) |
+
+**Ayarlar:** VAD açık (`vad_filter=True`), `beam_size=5`, `word_timestamps=True`.
+
+### 5.4 Kurulum (`scripts/setup.py`)
+
+1. Ortam `${CLAUDE_PLUGIN_DATA}/venv` klasörüne kurulur. Eklenti dışında kullanılırsa `--prefix` ile başka bir yer
+   verilir.
+2. Paketler `pip install --require-hashes -r requirements.lock` ile kurulur. Kilit dosyası desteklenen her işletim
+   sistemi için tekerleklerin karmalarını içerir; nasıl üretileceği planda kesinleşir.
+3. Model `huggingface_hub` ile `--models-dir` klasörüne iner. Önce model adı ve boyutu yazılır, sonra iner.
+4. Kurulum bitince bir denetim yapılır: model yüklenir, kısa bir deneme sesi çevrilir, sonuç yazılır.
+5. Betik hiçbir şeyi sessizce kurmaz. `--yes` verilmezse ne ineceğini listeler ve durur.
+
+---
+
+## 6. Gizlilik ve güvenlik
+
+| Kural | Nasıl sağlanır |
+|---|---|
+| Ses dışarı gitmez | Betikte ağ çağrısı yok; testle denetlenir (`socket` engellenir, çeviri yine çalışır) |
+| Kurulumdan sonra çevrimdışı | `HF_HUB_OFFLINE=1` ve `TRANSFORMERS_OFFLINE=1` çeviri sırasında hep açık |
+| Telemetri yok | `HF_HUB_DISABLE_TELEMETRY=1` |
+| Ad ve yol sızmaz | Çıktı ve hata mesajlarında dosya yolu ve adı yok; `test_privacy.py` |
+| Tedarik zinciri | Sürümler ve karmalar sabit; kurulum yalnız kilit dosyasından |
+| Kendiliğinden çalışmaz | `disable-model-invocation: true` |
+| Geçici dosya | Betik geçici dosya bırakmaz; `--out` verilmezse diske yazmaz |
+
+`SECURITY.md`: bu kuralları, açık bildirme yolunu ve desteklenen sürümleri anlatır.
+
+---
+
+## 7. Testler
+
+- **Birim (modelsiz, hızlı):** argüman ayrıştırma; çıktı biçimleri (txt, json, srt); güven işaretleme; çıkış kodları;
+  ortam ya da model yokken doğru hata; gizlilik (çıktıda yol veya ad yok). faster-whisper bu testlerde sahte bir
+  nesneyle değiştirilir.
+- **Bütünleşik (modelli, yerel):** sentezlenmiş bir İngilizce cümle (Windows "Zira" sesi, indirme gerekmez)
+  `tiny` ya da `small` modelle çevrilir; beklenen kelimeler aranır. Türkçe ses sentezi bu bilgisayarda yok. Türkçe
+  doğruluk yalnız kullanıcının kendi kaydıyla elle denenir ve kayıt depoya girmez.
+- **Çevrimdışı testi:** ağ engelliyken bütünleşik test geçmelidir.
+- **CI (GitHub Actions):** Windows, Ubuntu ve macOS üzerinde birim testleri, lint ve `claude plugin validate`
+  (mümkünse). Modelli testler CI'da isteğe bağlıdır; model indirmesi gerektirdiği için ayrıca kararlaştırılır.
+- Test çatısı (`unittest` mı `pytest` mı) ve lint aracı planda kararlaştırılır. Geliştirme bilgisayarına
+  kurulacak her ek paket onaya sunulur.
+
+---
+
+## 8. README içeriği (İngilizce ve Türkçe)
+
+1. Tek cümlelik tanım ve gizlilik vurgusu ("audio never leaves your machine").
+2. Hızlı kurulum: eklenti kurulumu ve `setup.py`.
+3. Kullanım örnekleri.
+4. Gereksinimler: en düşük ve önerilen bilgisayar (§9).
+5. Ölçülmüş performans tablosu (§4'ten; makine ve koşullarla).
+6. Model seçimi rehberi: boyut, hız, doğruluk.
+7. Gizlilik ve güvenlik (§6).
+8. Sorun giderme: ortam yok, model yok, ekran kartı, uzun kayıt.
+9. Lisans ve teşekkür (faster-whisper, OpenAI Whisper, CTranslate2).
+
+Rozetler yalnız gerçek durumu gösterir. CI rozeti, CI gerçekten çalışıyorsa eklenir. Test edilmemiş bir platform
+"destekleniyor" diye yazılmaz.
+
+---
+
+## 9. En düşük ve önerilen bilgisayar
+
+| | En düşük (small, işlemci) | Önerilen (large-v3) |
+|---|---|---|
+| İşletim sistemi | 64 bit Windows / macOS / Linux | aynı |
+| Python | 3.9 veya üstü | 3.11 |
+| RAM | 4 GB (model ~1,5 GB kullanır, kaynak ölçümü) | **ölçülecek** (§4) |
+| Disk | 1 GB | **ölçülecek**; model tek başına 3,1 GB |
+| Ekran kartı | Gerekmez | İsteğe bağlı; NVIDIA, CUDA 12 + cuDNN 9 |
+| ffmpeg | Gerekmez | Gerekmez |
+
+"En düşük" sütunu small modelinin kaynakta ölçülen 1.477 MB RAM değerine dayanır. "Önerilen" sütunundaki boşluklar
+ölçülmeden doldurulmaz.
+
+---
+
+## 10. Kararlar
+
+Açık karar yok. Yeni bir karar gerekirse soru seçenekleriyle buraya yazılır, kullanıcı **Yanıt** satırını doldurur;
+yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
+
+### Kapanan kararlar
+
+- 2026-12-15 — Proje adı ve klasörü: `claude-local-transcribe`, `D:\GitHub\claude-local-transcribe`.
+- 2026-12-15 — Yöntem: hazır `digituvacom/claude-listen-audio` yerine kendi skill'imiz (§2).
+- 2026-12-15 — **K1. GitHub hesabı:** kişisel hesap. Yayınlamak yalnız kullanıcı isteyince yapılır; o zamana kadar
+  depo yalnız yereldedir. Depoyu kullanıcı oluşturur.
+- 2026-12-15 — **K2. Lisans:** MIT (faster-whisper da MIT'tir).
+- 2026-12-15 — **K3. Varsayılan model:** small, turbo ve large-v3 kullanıcının kendi Türkçe kaydıyla bu bilgisayarda
+  denenir. Hız, RAM ve doğruluk ölçülür (§4); varsayılanı kullanıcı sonuçlara bakarak seçer. Üç model birlikte
+  yaklaşık 5,2 GB iner (§3.1 boyutları).
+- 2026-12-15 — **K4. Kurulum:** onaylandı. Python 3.11 ile ayrı ortam; sabit sürümlü faster-whisper (1.2.1 ya da
+  planda bulunan daha yeni kararlı sürüm) ve bağımlılıkları PyPI'den; K3'teki modeller Hugging Face'ten. Kurulum plan
+  onaylandıktan sonra yapılır; gerçek boyutlar indirmeden önce kullanıcıya yazılır.
+- 2026-12-15 — **K5. CI:** evet. GitHub Actions üzerinde Windows, Ubuntu ve macOS'ta modelsiz birim testleri. Bu
+  bilgisayara bir şey kurulmaz.
+
+---
+
+## 11. Kabul ölçütleri (sürüm 1.0.0)
+
+- [ ] `claude plugin validate` hatasız geçer.
+- [ ] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer.
+- [ ] Bütünleşik test ağ engelliyken geçer.
+- [ ] Çıktıda ve hata mesajlarında dosya yolu ya da adı yoktur (test kanıtlı).
+- [ ] Kurulum yalnız kilit dosyasından yapılır; karma uyuşmazsa durur.
+- [ ] README'deki her performans sayısının ölçüm koşulu yazılıdır; ölçülmemiş sayı yoktur.
+- [ ] Kullanıcının kendi Türkçe kaydı doğru yazıya çevrilir ve kullanıcı metni onaylar. Kaydın kendisi ve metni depoya
+  girmez.
+- [ ] Bağımsız bir kod incelemesi yapılmış, bulgular giderilmiş ya da gerekçesiyle kaydedilmiştir.
+
+---
+
+## 12. Geliştirme kuralları (yeni oturum için)
+
+Bu proje bağımsızdır; kullanıcının şu kuralları geçerlidir. Bu bilgisayara özgü ek kurallar depoya girmeyen
+`CLAUDE.local.md` dosyasındadır.
+
+1. Kullanıcıya her mesaj **Türkçe** yazılır. Kısa ve net; gereksiz soru sorulmaz. Kod, README.md ve commit dışı
+   belgeler İngilizce olabilir (README.tr.md Türkçe).
+2. **Onaysız kurulum ve indirme yok.** Paket, program ve model dahil. Kural: "önce bana öner sonra onayladıklarımı
+   kuralım".
+3. **Teyitli bilgiyle çalış, uydurma.** Ölçmediğin ya da kaynağını okumadığın bir sayıyı yazma; kaynağı yaz.
+4. Süreç: tasarım (bu belge) → plan → kullanıcı onayı → TDD ile uygulama → bağımsız son inceleme. Plan, kullanıcı
+   "başla" demeden yazılmaz.
+5. Commit ve push **yalnız kullanıcı isteyince** yapılır. Commit mesajları Türkçedir ve şu satırla biter:
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Depoyu herkese açık yapmak kullanıcının işidir.
+6. Kullanıcının ses kayıtları, metinleri, adı ve e-postası depoya, loglara ve testlere girmez.
+7. Kullanıcının başlattığı süreçler durdurulmaz.
+8. Satır sonları korunur. Yeni dosyalar LF; `.gitattributes` planda kararlaştırılır.
+9. Claude API kullanılmaz.
