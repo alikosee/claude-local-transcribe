@@ -143,7 +143,8 @@ kaydın süresi, dil, model, cihaz, hassasiyet.
 - (7) İlk CI çalıştırması (2026-12-15, commit `f805b43`, GitHub Actions sayfasından okundu): `lint`, `validate`,
   `unit` (ubuntu-26.04, windows-2025) ve `install` (ubuntu-26.04 ve windows-2025; Python 3.11, 3.12, 3.13) geçti.
   macOS-26 işleri hiç başlamadı: "The job was not acquired by Runner of type hosted even after multiple attempts";
-  GitHub, macOS arm64 makinelerinde kapasite sıkıntısı bildirdi. macOS test edilmedi.
+  GitHub, macOS arm64 makinelerinde kapasite sıkıntısı bildirdi. macOS test edilmedi. macOS matristen çıkarıldıktan
+  sonra (2026-12-16, commit `ef41579`) `test` 26 sn'de, `lock` 37 sn'de başarıyla bitti.
 - (1) ve (2) `docs/benchmarks.md` dosyasındadır.
 
 ---
