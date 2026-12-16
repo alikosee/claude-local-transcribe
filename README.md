@@ -119,13 +119,17 @@ fell back to the CPU as designed.
 
 | Rule | How it is enforced |
 |---|---|
-| Audio stays on your computer | The transcription code makes no network calls. A test blocks the network and transcribes anyway. |
+| Audio stays on your computer | The transcription code makes no network calls. A test blocks Python's network calls and transcribes anyway. |
 | Offline after setup | Models load from a local folder. `HF_HUB_OFFLINE=1` is set while transcribing. |
 | No telemetry | `HF_HUB_DISABLE_TELEMETRY=1`. |
 | No file names or paths in output | Output and error messages never contain them (`tests/test_privacy.py`). |
 | Pinned supply chain | Packages are installed only from `requirements.lock`, with SHA-256 hashes. Models are pinned to commits. |
 | Nothing runs by itself | `disable-model-invocation: true`. Setup never installs anything without `--yes`. |
 | No temporary files | Nothing is written to disk unless you pass `--out`. |
+
+The audio never leaves your computer. The transcript is different: Claude reads it to answer you,
+so the transcript, and the command line with the file's path, become
+part of the Claude Code conversation like any other text Claude reads.
 
 The setup step is the only one that uses the network: it downloads packages from PyPI and the
 model from Hugging Face. See [SECURITY.md](SECURITY.md) to report a vulnerability.

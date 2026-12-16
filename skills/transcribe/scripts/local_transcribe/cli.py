@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import re
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -64,6 +65,7 @@ def build_parser(out: TextIO | None = None) -> argparse.ArgumentParser:
         prog="transcribe.py",
         description="Transcribe a local audio file to text, offline, with faster-whisper.",
         out=out or sys.stdout,
+        allow_abbrev=False,
     )
     parser.add_argument("audio", metavar="AUDIO", help="audio file to transcribe")
     parser.add_argument("--model", choices=MODEL_NAMES, default=DEFAULT_MODEL)
@@ -110,7 +112,7 @@ def main(
     except _HelpShown:
         return int(ExitCode.OK)
     except _UsageError as exc:
-        stderr.write(f"error: {_redact(str(exc), args_list)} (see --help)\n")
+        stderr.write(f"error: {_redact(str(exc))} (see --help)\n")
         return int(ExitCode.USAGE)
     except TranscribeError as exc:
         stderr.write(f"error: {exc.message}\n")
@@ -177,19 +179,33 @@ def _use_utf8(stream: TextIO) -> None:
         pass
 
 
-def _redact(message: str, argv: Sequence[str]) -> str:
-    """Mask user values in an argparse message; a value may be a path.
+CHOICES: dict[str, tuple[str, ...]] = {
+    "--model": MODEL_NAMES,
+    "--device": DEVICES,
+    "--compute-type": COMPUTE_TYPES,
+    "--format": FORMATS,
+}
+_SAFE_DETAILS = ("expected one argument",)
+_ARGUMENT = re.compile(r"argument (--[a-z-]+|AUDIO): (.*)\Z", re.DOTALL)
 
-    argparse names offending values in quotes (sometimes as repr(), which doubles backslashes),
-    except for "unrecognized arguments: a b", whose whole list is masked. Quoted-only matching
-    keeps option names and choice lists readable.
+
+def _redact(message: str) -> str:
+    """Rebuild an argparse message from parts that cannot hold a user value; a value may be a path.
+
+    argparse quotes offending values in several ways (plain, repr(), double quotes) and repeats
+    whole tokens such as "--model=VALUE", so masking them is fragile. Instead the message keeps
+    only the option name and, for a choice, the allowed values.
     """
-    head, sep, _ = message.partition("unrecognized arguments:")
-    if sep:
-        return f"{head}{sep} {REDACTED}"
-    keep = set(MODEL_NAMES) | set(DEVICES) | set(COMPUTE_TYPES) | set(FORMATS)
-    for arg in argv:
-        if arg and not arg.startswith("-") and arg not in keep:
-            for spelling in (arg, repr(arg)[1:-1]):
-                message = message.replace(f"'{spelling}'", f"'{REDACTED}'")
-    return message
+    if message.startswith("the following arguments are required:"):
+        return message
+    if message.startswith("unrecognized arguments:"):
+        return f"unrecognized arguments: {REDACTED}"
+    match = _ARGUMENT.match(message)
+    if match is None:
+        return "invalid command line"
+    option, detail = match.groups()
+    if detail in _SAFE_DETAILS:
+        return message
+    if option in CHOICES:
+        return f"argument {option}: invalid choice (choose from {', '.join(CHOICES[option])})"
+    return f"argument {option}: invalid value"

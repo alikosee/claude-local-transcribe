@@ -22,6 +22,7 @@ def run(argv, backend):
 def scenarios(audio_file, models_dir, out_dir):
     common = ["--models-dir", models_dir, "--device", "cpu"]
     path_error = RuntimeError(f"failed while reading {audio_file}")
+    apostrophe = str(audio_file.with_name("Ses Kaydı O'Brien-7f3a.wav"))
     return {
         "success": ([audio_file, *common], FakeBackend()),
         "json": ([audio_file, *common, "--format", "json"], FakeBackend()),
@@ -36,6 +37,11 @@ def scenarios(audio_file, models_dir, out_dir):
         "extra_argument": ([audio_file, audio_file, *common], FakeBackend()),
         "bad_float": ([audio_file, *common, "--low-confidence", audio_file], FakeBackend()),
         "unexpected": ([audio_file, *common], FakeBackend(internal_error=path_error)),
+        # Found in the final review: argparse quotes these differently or names the token itself.
+        "equals_form": ([audio_file, *common, f"--model={audio_file}"], FakeBackend()),
+        "apostrophe_choice": ([audio_file, *common, "--model", apostrophe], FakeBackend()),
+        "apostrophe_float": ([audio_file, *common, "--low-confidence", apostrophe], FakeBackend()),
+        "abbreviated_option": ([audio_file, *common, f"--mo={audio_file}"], FakeBackend()),
     }
 
 
@@ -52,6 +58,10 @@ def scenarios(audio_file, models_dir, out_dir):
         "extra_argument",
         "bad_float",
         "unexpected",
+        "equals_form",
+        "apostrophe_choice",
+        "apostrophe_float",
+        "abbreviated_option",
     ],
 )
 def test_no_path_or_name_in_output(name, audio_file, models_dir, tmp_path):

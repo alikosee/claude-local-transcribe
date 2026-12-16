@@ -19,8 +19,10 @@ synthesized or public-domain clip.
 
 These are the properties a report would show to be broken:
 
-1. **Audio stays local.** The transcription path makes no network calls. Audio, transcripts and
-   file names are never sent anywhere.
+1. **Audio stays local.** The audio is transcribed on your computer and is never uploaded; the
+   transcription code makes no network calls. The transcript that Claude reads, and the command
+   line with the file's path, become part of the Claude Code conversation like any other content
+   Claude reads.
 2. **Offline after setup.** Models load from a local folder; `HF_HUB_OFFLINE=1` and
    `HF_HUB_DISABLE_TELEMETRY=1` are set before faster-whisper is imported.
 3. **No file names or paths in output.** Neither normal output nor error messages contain the

@@ -119,13 +119,17 @@ eklenti tasarlandığı gibi işlemciye geçti.
 
 | Kural | Nasıl sağlanır |
 |---|---|
-| Ses bilgisayarınızda kalır | Çeviri kodu ağa çıkmaz. Bir test ağı kapatır ve çeviri yine çalışır. |
+| Ses bilgisayarınızda kalır | Çeviri kodu ağa çıkmaz. Bir test Python'un ağ çağrılarını engeller ve çeviri yine çalışır. |
 | Kurulumdan sonra çevrimdışı | Modeller yerel klasörden yüklenir. Çeviri sırasında `HF_HUB_OFFLINE=1` ayarlıdır. |
 | Telemetri yok | `HF_HUB_DISABLE_TELEMETRY=1`. |
 | Çıktıda dosya adı ve yol yok | Çıktıda ve hata mesajlarında bulunmaz (`tests/test_privacy.py`). |
 | Sabit tedarik zinciri | Paketler yalnız `requirements.lock` dosyasından, SHA-256 karmalarıyla kurulur. Modeller commit'e sabittir. |
 | Kendiliğinden çalışmaz | `disable-model-invocation: true`. Kurulum `--yes` olmadan hiçbir şey kurmaz. |
 | Geçici dosya yok | `--out` verilmezse diske hiçbir şey yazılmaz. |
+
+Ses kaydı bilgisayarınızdan çıkmaz. Metin ise farklıdır: Claude size yanıt vermek için onu okur;
+bu yüzden metin ve dosyanın yolunu içeren komut satırı, Claude'un okuduğu her metin gibi,
+Claude Code konuşmasının bir parçası olur.
 
 Ağı kullanan tek adım kurulumdur: paketler PyPI'den, model Hugging Face'ten iner. Bir güvenlik
 açığı bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
