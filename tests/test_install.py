@@ -143,7 +143,7 @@ def test_check_runs_model_on_silence(models_dir):
 
 
 def test_check_missing_model_is_no_model(models_dir):
-    code, _ = call(["check", "turbo", "--data-dir", models_dir.parent], backend=FakeBackend())
+    code, _ = call(["check", "large-v3", "--data-dir", models_dir.parent], backend=FakeBackend())
     assert code == ExitCode.NO_MODEL
 
 

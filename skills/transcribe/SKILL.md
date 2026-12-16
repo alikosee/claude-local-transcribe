@@ -37,7 +37,7 @@ Everything happens on this computer. The audio, the transcript and the file name
 
 If `$ARGUMENTS` names no audio file, ask which file to transcribe and stop. Keep any options the
 user gave (`--model`, `--language`, `--format`, `--device`, `--low-confidence`) for step 4. The
-model is the one in `--model`, otherwise `small`.
+model is the one in `--model`, otherwise `turbo`.
 
 ### 2. Check the setup
 

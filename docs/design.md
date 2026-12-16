@@ -231,7 +231,7 @@ license: MIT                    # §10 K2
 
 ```
 transcribe.py AUDIO
-  --model {tiny,base,small,medium,turbo,large-v3}     varsayılan: ölçümden sonra seçilir (§10 K3)
+  --model {tiny,base,small,medium,turbo,large-v3}     varsayılan: turbo (§10 K3)
   --language {auto,tr,en,...}                         varsayılan: auto
   --device {auto,cpu,cuda}                            varsayılan: auto (cuda yoksa cpu)
   --compute-type {auto,int8,float16,float32}          varsayılan: auto (cpu→int8, cuda→float16)
@@ -332,17 +332,17 @@ Rozetler yalnız gerçek durumu gösterir. CI rozeti, CI gerçekten çalışıyo
 
 ## 9. En düşük ve önerilen bilgisayar
 
-| | En düşük (small, işlemci) | Önerilen (large-v3) |
-|---|---|---|
-| İşletim sistemi | 64 bit Windows / macOS / Linux | aynı |
-| Python | 3.9 veya üstü | 3.11 |
-| RAM | 4 GB (model ~1,5 GB kullanır, kaynak ölçümü) | **ölçülecek** (§4) |
-| Disk | 1 GB | **ölçülecek**; model tek başına 3,1 GB |
-| Ekran kartı | Gerekmez | İsteğe bağlı; NVIDIA, CUDA 12 + cuDNN 9 |
-| ffmpeg | Gerekmez | Gerekmez |
+| | En düşük (small) | Varsayılan (turbo) | En doğru (large-v3) |
+|---|---|---|---|
+| İşletim sistemi | Windows x64, Linux x64, Apple Silicon macOS (macOS test edilmedi) | aynı | aynı |
+| Python | 3.11–3.13 | aynı | aynı |
+| Ölçülen en yüksek RAM | 726 MB | 1.969 MB | 3.428 MB |
+| Disk | ortam 329,4 MB + model 486,2 MB | ortam + 1,62 GB | ortam + 3,09 GB |
+| Ekran kartı | Gerekmez | Gerekmez | Gerekmez |
+| ffmpeg | Gerekmez | Gerekmez | Gerekmez |
 
-"En düşük" sütunu small modelinin kaynakta ölçülen 1.477 MB RAM değerine dayanır. "Önerilen" sütunundaki boşluklar
-ölçülmeden doldurulmaz.
+RAM değerleri işlemcide (int8) 01:13'lük bir Türkçe kayıtla ölçüldü (§4, `docs/benchmarks.md`); uzun kayıtlarda
+farklı olabilir. Bilgisayarın toplam RAM'i için bir alt sınır ölçülmediği için yazılmaz.
 
 ---
 
@@ -361,6 +361,9 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 - 2026-12-15 — **K3. Varsayılan model:** small, turbo ve large-v3 kullanıcının kendi Türkçe kaydıyla bu bilgisayarda
   denenir. Hız, RAM ve doğruluk ölçülür (§4); varsayılanı kullanıcı sonuçlara bakarak seçer. Üç model birlikte
   yaklaşık 5,2 GB iner (§3.1 boyutları).
+- 2026-12-16 — **K3 sonucu: varsayılan model turbo.** Ölçümde (§4 madde 1) turbo, small'dan yalnız %30 yavaş ama
+  alan terimlerini doğru yazdı; large-v3 biraz daha temiz, ancak 2,7 kat yavaş ve 1,7 kat fazla RAM kullanıyor.
+  Kullanıcı turbo'yu seçti; small ve large-v3 `--model` ile seçilebilir.
 - 2026-12-15 — **K4. Kurulum:** onaylandı. Python 3.11 ile ayrı ortam; sabit sürümlü faster-whisper (1.2.1 ya da
   planda bulunan daha yeni kararlı sürüm) ve bağımlılıkları PyPI'den; K3'teki modeller Hugging Face'ten. Kurulum plan
   onaylandıktan sonra yapılır; gerçek boyutlar indirmeden önce kullanıcıya yazılır.

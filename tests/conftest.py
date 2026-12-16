@@ -166,12 +166,13 @@ class FakeBackend:
 
 @pytest.fixture
 def models_dir(tmp_path):
-    """A models directory holding a fake 'small' model."""
+    """A models directory holding fake 'small' and 'turbo' (the default) models."""
     root = tmp_path / "data" / "models"
-    small = root / "small"
-    small.mkdir(parents=True)
-    (small / "config.json").write_text("{}", encoding="utf-8")
-    (small / "model.bin").write_bytes(b"\0")
+    for name in ("small", "turbo"):
+        folder = root / name
+        folder.mkdir(parents=True)
+        (folder / "config.json").write_text("{}", encoding="utf-8")
+        (folder / "model.bin").write_bytes(b"\0")
     return root
 
 

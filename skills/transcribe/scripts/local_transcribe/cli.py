@@ -15,7 +15,7 @@ from .errors import ExitCode, TranscribeError
 from .render import FORMATS, render
 
 MODEL_NAMES: tuple[str, ...] = ("tiny", "base", "small", "medium", "turbo", "large-v3")
-DEFAULT_MODEL = "small"
+DEFAULT_MODEL = "turbo"
 DEVICES: tuple[str, ...] = ("auto", "cpu", "cuda")
 COMPUTE_TYPES: tuple[str, ...] = ("auto", "int8", "float16", "float32")
 

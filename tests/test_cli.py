@@ -24,14 +24,15 @@ def base_args(audio_file, models_dir, *extra):
     return [audio_file, "--models-dir", models_dir, "--device", "cpu", *extra]
 
 
-def test_default_model_is_small():
-    assert DEFAULT_MODEL == "small"
+def test_default_model_is_turbo():
+    # docs/design.md §10 K3: chosen by the maintainer from docs/benchmarks.md (2026-12-16).
+    assert DEFAULT_MODEL == "turbo"
 
 
 def test_default_output_is_txt_on_stdout(audio_file, models_dir):
     code, out, err = call(base_args(audio_file, models_dir))
     assert code == 0 and err == ""
-    assert out.startswith("# language: tr (0.97) · model: small · device: cpu/int8")
+    assert out.startswith("# language: tr (0.97) · model: turbo · device: cpu/int8")
     assert "[00:00.0 → 00:01.0] Merhaba ⟨dünya.?⟩" in out
 
 
@@ -115,7 +116,7 @@ class NoEnvBackend(FakeBackend):
     ("extra", "backend", "expected"),
     [
         ([], NoEnvBackend(), ExitCode.NO_ENV),
-        (["--model", "turbo"], FakeBackend(), ExitCode.NO_MODEL),
+        (["--model", "large-v3"], FakeBackend(), ExitCode.NO_MODEL),
         (
             [],
             FakeBackend(audio_error=FakeAudioError("x")),
@@ -189,7 +190,7 @@ def test_entry_script_runs_from_any_directory(tmp_path):
 
 
 def test_entry_script_without_faster_whisper_exits_3(tmp_path, audio_file):
-    models = tmp_path / "m" / "small"
+    models = tmp_path / "m" / "turbo"
     models.mkdir(parents=True)
     (models / "config.json").write_text("{}", encoding="utf-8")
     (models / "model.bin").write_bytes(b"\0")

@@ -36,7 +36,7 @@ Aynı adda başka bir komut yoksa kısa `/transcribe` da çalışır. Claude çe
 özetler ve emin olunmayan yerleri ayrıca listeler. Çıktı şöyle görünür:
 
 ```
-# language: tr (0.98) · model: small · device: cpu/int8 · audio: 00:42 · elapsed: 00:31
+# language: tr (0.98) · model: turbo · device: cpu/int8 · audio: 00:42 · elapsed: 00:31
 [00:00.0 → 00:05.2] Bu değer standart olsun ve ayarlanabilir olsun.
 [00:05.2 → 00:09.8] Sınır ⟨sıfır nokta yirmi iki?⟩ milimetre.
 ```
@@ -76,9 +76,9 @@ ancak modelle çalıştırılmaları test edilmedi.
 |---|---|---|
 | tiny | 78,2 MB | |
 | base | 147,9 MB | |
-| small | 486,2 MB | Varsayılan |
+| small | 486,2 MB | |
 | medium | 1,53 GB | |
-| turbo | 1,62 GB | large-v3-turbo |
+| turbo | 1,62 GB | Varsayılan. large-v3-turbo |
 | large-v3 | 3,09 GB | |
 
 Boyutlar kesindir: her model tek bir Hugging Face commit'ine sabitlenmiştir. Gerçek bir kayıttaki

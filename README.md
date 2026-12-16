@@ -37,7 +37,7 @@ transcription, summarizes what was said, and lists the uncertain passages separa
 looks like this:
 
 ```
-# language: tr (0.98) · model: small · device: cpu/int8 · audio: 00:42 · elapsed: 00:31
+# language: tr (0.98) · model: turbo · device: cpu/int8 · audio: 00:42 · elapsed: 00:31
 [00:00.0 → 00:05.2] Bu değer standart olsun ve ayarlanabilir olsun.
 [00:05.2 → 00:09.8] Sınır ⟨sıfır nokta yirmi iki?⟩ milimetre.
 ```
@@ -76,9 +76,9 @@ pinned packages, but their model runs are untested.
 |---|---|---|
 | tiny | 78.2 MB | |
 | base | 147.9 MB | |
-| small | 486.2 MB | Default |
+| small | 486.2 MB | |
 | medium | 1.53 GB | |
-| turbo | 1.62 GB | large-v3-turbo |
+| turbo | 1.62 GB | Default. large-v3-turbo |
 | large-v3 | 3.09 GB | |
 
 Sizes are exact: each model is pinned to one Hugging Face commit. Speed and memory on a real
