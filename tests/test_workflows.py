@@ -42,6 +42,16 @@ def test_every_supported_os_is_in_the_matrix():
         assert "paused" not in text, path.name
 
 
+def test_lock_workflow_decodes_audio_after_installing():
+    # Installing alone passed while PyAV 19 broke decoding on Python 3.12 and 3.13.
+    text = (WORKFLOWS / "lock.yml").read_text(encoding="utf-8")
+    install = text.index("setup_env.py env")
+    decode = text.index("tools/ci/decode_check.py")
+    assert install < decode
+    script = (WORKFLOWS.parents[1] / "tools" / "ci" / "decode_check.py").read_text(encoding="utf-8")
+    assert "decode_audio" in script
+
+
 def test_installs_only_from_hashed_locks():
     for path in workflow_files():
         for line in path.read_text(encoding="utf-8").splitlines():

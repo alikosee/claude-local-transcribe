@@ -157,6 +157,7 @@ kayıtlarını tutabilir.
 | Uzun kayıt kesildi | `--out <klasör>` kullanın; Claude dosyayı okur. |
 | Çeviri komutu için izin soruluyor | Claude komutu PowerShell ile çalıştırmış ya da yanına başka bir komut eklemiştir. Bir kez izin verin ya da Claude'dan komutu Bash aracıyla, tek başına çalıştırmasını isteyin. |
 | Yanlış dil | `--language` verin, ör. `--language tr`. |
+| `TypeError: open() got an unexpected keyword argument 'metadata_errors'` | 1.0.2'de düzeltildi (Python 3.12 ve 3.13). Eklentiyi güncelleyin, sonra ortam kurulumunu yeniden çalıştırın; modeller silinmez. |
 
 ## Geliştirme
 

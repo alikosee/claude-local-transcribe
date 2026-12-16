@@ -142,7 +142,8 @@ kaydın süresi, dil, model, cihaz, hassasiyet.
   verdi; ekran kartı "test edilmedi" diye yazılır.
 - (5) Python 3.12 ve 3.13: kilit dosyasından kurulum CI'da denenir (`lock.yml`); modelle çalıştırma denenmedi.
 - (6) faster-whisper 1.2.1 Requires-Dist: `ctranslate2<5,>=4.0`, `huggingface-hub>=0.21`, `tokenizers<1,>=0.13`,
-  `onnxruntime<2,>=1.14`, `av>=11`, `tqdm` (PyPI JSON). Kilitlenmiş tam liste: `requirements.lock`, 28 paket.
+  `onnxruntime<2,>=1.14`, `av>=11`, `tqdm` (PyPI JSON). Kilitlenmiş tam liste: `requirements.lock`; 1.0.2'den beri
+  25 paket (numpy Python sürümüne göre iki sürümle, 26 satır).
 - (7) İlk CI çalıştırması (2026-12-15, commit `f805b43`, GitHub Actions sayfasından okundu): `lint`, `validate`,
   `unit` (ubuntu-26.04, windows-2025) ve `install` (ubuntu-26.04 ve windows-2025; Python 3.11, 3.12, 3.13) geçti.
   macOS-26 işleri hiç başlamadı: "The job was not acquired by Runner of type hosted even after multiple attempts";
@@ -404,6 +405,17 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
   `install (macos-26; Python 3.11, 3.12, 3.13)` geçti; diğer bütün işler de geçti. Kilit dosyasındaki onnxruntime
   1.32.0 macOS için yalnız arm64 tekerleği yayımladığından (P2) kurulumun geçmesi makinenin arm64 olduğunu gösterir.
   macOS'ta gerçek modelle çeviri denenmedi; README bunu böyle yazar.
+- 2026-12-16 — **Python 3.12 ve 3.13'te çeviri bozuktu; PyAV 18'e sabitlendi (1.0.2).** Kullanıcı başka bir
+  bilgisayarda Python 3.12 ile kurdu; kurulumun son denetimi `TypeError: open() got an unexpected keyword
+  argument 'metadata_errors'` verdi. Neden: kilit 3.12 ve üstüne av 19.1.0 kuruyordu; PyAV 19.0.0 `av.open()`
+  için `metadata_errors` argümanını kaldırdı (PyAV changelog, v19.0.0, pyav.basswood.io, 2026-12-16'da okundu),
+  faster-whisper 1.2.1 ise onu geçiyor (`faster_whisper/audio.py`). faster-whisper'ın ana dalı bunu düzeltti
+  ama PyPI'de 1.2.1'den yeni sürüm yok (2026-12-16). Karar: `tools/lock/pyproject.toml` içinde
+  `constraint-dependencies = ["av<19"]`; av 18.1.1 `requires-python >=3.11` ve `cp311-abi3` tekerlekleriyle
+  3.11–3.13'e tek sürüm olarak kurulur. Kilit aynı `--exclude-newer 2026-12-15T14:16:47Z` ile yeniden üretildi;
+  yalnız av değişti. CI'daki kurulum işi artık her işletim sistemi ve Python için kurulu ortamla bir WAV dosyasını
+  çözer (`tools/ci/decode_check.py`); yalnız kurulum bu hatayı göstermemişti. Var olan kurulum, ortam adımı
+  yeniden çalıştırılınca onarılır (pip kilitteki sürümü kurar); modeller yeniden inmez.
 - 2026-12-16 — **Video dosyaları (1.0.0'dan sonra).** faster-whisper 1.2.1 dosyayı PyAV ile açar ve yalnız ilk ses
   akışını çözer (`faster_whisper/audio.py`, `container.decode(audio=0)`); görüntü atlanır. Windows'ta denendi:
   PyAV ile üretilen MP4 (H.264/AAC) ve WebM (VP9/Opus) test videoları (konuşma Windows SAPI ile İngilizce

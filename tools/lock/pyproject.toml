@@ -11,6 +11,10 @@ dependencies = ["faster-whisper==1.2.1"]
 [tool.uv]
 package = false
 no-build = true
+# faster-whisper 1.2.1 calls av.open(..., metadata_errors="ignore"); PyAV 19.0.0 removed that
+# argument (PyAV changelog, v19.0.0). av 18.1.1 wheels are abi3 from cp311, so one version serves
+# Python 3.11 to 3.13 (docs/design.md §10, 2026-12-16).
+constraint-dependencies = ["av<19"]
 required-environments = [
   "sys_platform == 'win32' and platform_machine == 'AMD64'",
   "sys_platform == 'darwin' and platform_machine == 'arm64'",

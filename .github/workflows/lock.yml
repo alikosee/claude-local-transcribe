@@ -32,3 +32,8 @@ jobs:
           python-version: ${{ matrix.python }}
       - name: Install the runtime environment from requirements.lock
         run: python skills/transcribe/scripts/setup_env.py env --data-dir "$RUNNER_TEMP/lt" --yes
+      - name: Decode audio with the installed environment
+        run: |
+          venv="$RUNNER_TEMP/lt/venv"
+          if [ -x "$venv/bin/python" ]; then py="$venv/bin/python"; else py="$venv/Scripts/python.exe"; fi
+          "$py" -I tools/ci/decode_check.py

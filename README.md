@@ -157,6 +157,7 @@ and logs in your user folder.
 | Long recording cut off | Use `--out <folder>`; Claude then reads the file. |
 | Permission prompt for the transcription command | Claude ran it with PowerShell or joined another command to it. Allow it once, or ask Claude to run it on its own with the Bash tool. |
 | Wrong language | Pass `--language`, for example `--language tr`. |
+| `TypeError: open() got an unexpected keyword argument 'metadata_errors'` | Fixed in 1.0.2 (Python 3.12 and 3.13). Update the plugin, then run the environment setup again; the models are kept. |
 
 ## Development
 

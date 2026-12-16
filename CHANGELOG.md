@@ -7,8 +7,20 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-16
+
+### Fixed
+
+- Transcription failed on Python 3.12 and 3.13 with `TypeError: open() got an unexpected keyword
+  argument 'metadata_errors'`. `requirements.lock` installed PyAV 19.1.0 there, and PyAV 19.0.0
+  removed an argument that faster-whisper 1.2.1 passes to `av.open()`. The lock now pins PyAV
+  18.1.1 for every supported Python. To repair an existing installation, run the setup step for
+  the environment again; the downloaded models are kept.
+
 ### Changed
 
+- CI decodes an audio file with the installed environment on every platform and Python version,
+  not only installs it.
 - CI runs on macOS (macos-26, arm64) again: unit tests and installation from the lock file pass.
 
 ## [1.0.1] - 2026-12-16
@@ -45,6 +57,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CI: lint, unit tests on Windows and Linux, plugin validation, lock installation on Windows and
   Linux with three Python versions. macOS jobs are paused until a macOS runner is available.
 
-[Unreleased]: https://github.com/alikosee/claude-local-transcribe/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/alikosee/claude-local-transcribe/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v1.0.2
 [1.0.1]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v1.0.1
 [1.0.0]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v1.0.0

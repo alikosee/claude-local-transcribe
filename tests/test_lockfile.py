@@ -41,7 +41,24 @@ def test_faster_whisper_pinned():
     assert {"ctranslate2", "av", "onnxruntime", "tokenizers", "huggingface-hub"} <= set(names)
 
 
+def test_av_is_one_version_below_19():
+    # faster-whisper 1.2.1 calls av.open(..., metadata_errors="ignore"); PyAV 19.0.0 removed that
+    # argument, so every Python must get PyAV 18 (docs/design.md §10, 2026-12-16).
+    versions = [
+        REQUIREMENT.match(r).group(2)
+        for r in entries(ROOT / "requirements.lock")
+        if REQUIREMENT.match(r).group(1).lower() == "av"
+    ]
+    assert len(versions) == 1, versions
+    assert int(versions[0].split(".")[0]) < 19, versions
+
+
 LOCK_PROJECT = ROOT / "tools" / "lock" / "pyproject.toml"
+
+
+def test_lock_project_keeps_pyav_below_19():
+    uv = tomllib.loads(LOCK_PROJECT.read_text(encoding="utf-8"))["tool"]["uv"]
+    assert uv["constraint-dependencies"] == ["av<19"]
 
 
 def test_lock_project_pins_only_faster_whisper():
