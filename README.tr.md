@@ -63,7 +63,7 @@ denendi. Git Bash yoksa Windows'taki Claude Code'da Bash aracı bulunmaz (Claude
 | Ekran kartı | Gerekmez | Bkz. [Ekran kartı](#ekran-kartı). |
 | FFmpeg | Gerekmez | PyAV kendi içinde getirir. |
 
-### Desteklenen ve test edilen
+### Neler test edildi
 
 | Platform | Ne test edildi |
 |---|---|

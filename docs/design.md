@@ -376,6 +376,8 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 - 2026-12-15 — **P1. Eklenti adı:** `local-transcribe`. `claude-` ile başlayan adlar ayrılmıştır (`claude plugin
   validate`, 2.1.346). Depo adı `claude-local-transcribe` kalır. Komut `/local-transcribe:transcribe`.
 - 2026-12-15 — **P2. Intel Mac desteklenmez.** onnxruntime 1.24.1'den beri macOS x86_64 tekerleği yayımlamıyor.
+  macOS 14 alt sınırının kaynağı: `tools/lock/uv.lock` içindeki av 18.1.1, numpy 2.4.6 ve onnxruntime 1.32.0
+  tekerlekleri `macosx_14_0_arm64` etiketlidir; pip bunları daha eski macOS'a kurmaz.
 - 2026-12-15 — **P3. Python 3.11–3.13.** Modelli testler 3.11 ile; 3.12 ve 3.13 CI'da kurulum ve birim testleriyle.
 - 2026-12-15 — **Ekran kartı:** 1.0'da CUDA Toolkit kurulmaz; ekran kartı "denendi, test edilmedi" diye yazılır (§4).
 - 2026-12-16 — **Windows'ta izin sorulmadan çeviri: Bash aracı.** Uçtan uca denemede (Claude Code 2.1.346, Git Bash

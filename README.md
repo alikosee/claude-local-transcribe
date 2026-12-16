@@ -63,7 +63,7 @@ documentation, "Tools reference"), so expect a prompt for each transcription.
 | GPU | Not needed | See [GPU](#gpu). |
 | FFmpeg | Not needed | PyAV bundles it. |
 
-### Supported and tested
+### What is tested
 
 | Platform | What is tested |
 |---|---|
