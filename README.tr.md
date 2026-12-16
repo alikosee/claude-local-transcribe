@@ -23,8 +23,29 @@ Claude Code içinde:
 Claude Code 2.1.275 ve sonrasında tek adım da olur:
 `/plugin install local-transcribe --marketplace alikosee/claude-local-transcribe`.
 
+`/plugin` komutunun olmadığı yerlerde, örneğin VS Code eklentisinde, aynı adımları bir terminalde
+çalıştırın:
+
+```
+claude plugin marketplace add alikosee/claude-local-transcribe
+claude plugin install local-transcribe@local-transcribe
+```
+
 Eklentinin kendisi model ya da Python paketi içermez. İlk kullanımda Claude, nelerin kurulacağını
 ve ineceğini boyutlarıyla birlikte gösterir ve sizin "evet" demenizi bekler.
+
+### Güncelleme
+
+Bir terminalde:
+
+```
+claude plugin marketplace update local-transcribe
+claude plugin update local-transcribe@local-transcribe
+```
+
+Sonra Claude Code'u yeniden başlatın. Eklentinin veri klasörü (ortam ve modeller) korunur. Bir sürüm
+Python paketlerini değiştiriyorsa ([değişiklik günlüğü](CHANGELOG.md) bunu yazar; 1.0.2'de olduğu
+gibi), Claude'dan ortam kurulumunu `--yes` ile yeniden çalıştırmasını isteyin; model yeniden inmez.
 
 ## Kullanım
 

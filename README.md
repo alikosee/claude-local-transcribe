@@ -23,8 +23,28 @@ In Claude Code:
 With Claude Code 2.1.275 or later, one step also works:
 `/plugin install local-transcribe --marketplace alikosee/claude-local-transcribe`.
 
+Where `/plugin` is not available, as in the VS Code extension, run the same steps in a terminal:
+
+```
+claude plugin marketplace add alikosee/claude-local-transcribe
+claude plugin install local-transcribe@local-transcribe
+```
+
 The plugin itself contains no model and no Python packages. The first time you use it, Claude
 shows exactly what would be installed and downloaded, with sizes, and waits for your yes.
+
+### Update
+
+In a terminal:
+
+```
+claude plugin marketplace update local-transcribe
+claude plugin update local-transcribe@local-transcribe
+```
+
+Then restart Claude Code. The plugin's data folder, with the environment and the models, is kept.
+When a release changes the Python packages (the [changelog](CHANGELOG.md) says so, as for 1.0.2),
+ask Claude to run the environment setup again with `--yes`; no model is downloaded again.
 
 ## Use
 

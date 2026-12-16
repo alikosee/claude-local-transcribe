@@ -7,6 +7,11 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- README: how to update the plugin, and how to install it from a terminal where `/plugin` is not
+  available, as in the VS Code extension.
+
 ## [1.0.2] - 2026-12-16
 
 ### Fixed
