@@ -37,7 +37,7 @@ Fixed settings: voice activity detection on, beam size 5, word timestamps on.
 | Command | Run with | Does |
 |---|---|---|
 | `env [--yes]` | Python 3.11, 3.12 or 3.13 | Creates `DIR/venv` and installs `requirements.lock` with `pip --require-hashes`, wheels only. |
-| `model NAME... [--yes]` | the dry run with any Python; `--yes` with the environment's Python | Downloads each model into `DIR/models/NAME`, pinned to one Hugging Face commit. |
+| `model NAME... [--yes]` | the dry run with any Python; `--yes` with the environment's Python | Downloads each model into `DIR/models/NAME`, pinned to one Hugging Face commit. A model already in place is skipped and shown as already installed. |
 | `check NAME` | the environment's Python | Loads the model and runs it on two seconds of silence. |
 
 ## Models

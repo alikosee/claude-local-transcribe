@@ -166,17 +166,30 @@ def _model(
     out: TextIO,
 ) -> int:
     specs = [MODELS[name] for name in dict.fromkeys(names)]
+    installed = {spec.name for spec in specs if _is_installed(data_dir, spec.name)}
     if not yes:
         out.write("Models (dry run: nothing is downloaded)\n")
         for spec in specs:
+            if spec.name in installed:
+                out.write(f"  {spec.name}: already installed, nothing to download\n")
+                continue
             out.write(
                 f"  {spec.name}: {human_size(spec.size_bytes)}"
                 f" from huggingface.co/{spec.repo_id} at commit {spec.revision}\n"
             )
-        total = sum(spec.size_bytes for spec in specs)
+        if len(installed) == len(specs):
+            out.write("Nothing to download.\n")
+            return int(ExitCode.OK)
+        total = sum(spec.size_bytes for spec in specs if spec.name not in installed)
         out.write(f"  total: {human_size(total)}\n")
         out.write(f"  target: {data_dir / 'models'}\n")
         out.write("Run again with --yes to download.\n")
+        return int(ExitCode.OK)
+
+    for name in sorted(installed):
+        out.write(f"ok: {name} already installed\n")
+    specs = [spec for spec in specs if spec.name not in installed]
+    if not specs:
         return int(ExitCode.OK)
 
     if downloader is None:
@@ -204,6 +217,15 @@ def _model(
         model_path(data_dir / "models", spec.name)
         out.write(f"ok: {spec.name} downloaded\n")
     return int(ExitCode.OK)
+
+
+def _is_installed(data_dir: Path, name: str) -> bool:
+    """True when the files the engine needs are present (the check step proves it loads)."""
+    try:
+        model_path(data_dir / "models", name)
+    except TranscribeError:
+        return False
+    return True
 
 
 def _check(data_dir: Path, name: str, backend: Backend, out: TextIO) -> int:

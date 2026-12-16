@@ -116,6 +116,35 @@ def test_model_yes_calls_downloader_with_pinned_revision(tmp_path):
     assert "small" in out
 
 
+def test_model_dry_run_skips_installed_model(models_dir):
+    # models_dir holds turbo; found in the Task 10 end-to-end run, where the dry run
+    # announced a 1.62 GB download for a model that was already in place.
+    code, out = call(["model", "turbo", "small", "large-v3", "--data-dir", models_dir.parent])
+    assert code == 0
+    assert "turbo: already installed, nothing to download" in out
+    assert "small: already installed, nothing to download" in out
+    assert "large-v3: 3.09 GB" in out
+    assert "total: 3.09 GB" in out
+
+
+def test_model_dry_run_with_everything_installed_says_so(models_dir):
+    code, out = call(["model", "turbo", "--data-dir", models_dir.parent])
+    assert code == 0
+    assert out.endswith("Nothing to download.\n")
+    assert "total" not in out and "--yes" not in out
+
+
+def test_model_yes_does_not_download_installed_model(models_dir):
+    calls = []
+    code, out = call(
+        ["model", "turbo", "--data-dir", models_dir.parent, "--yes"],
+        downloader=lambda **kwargs: calls.append(kwargs),
+    )
+    assert code == 0
+    assert calls == []
+    assert "ok: turbo already installed" in out
+
+
 def test_model_yes_incomplete_download_fails(tmp_path):
     code, _ = call(["model", "small", "--data-dir", tmp_path, "--yes"], downloader=lambda **k: "")
     assert code == ExitCode.NO_MODEL
