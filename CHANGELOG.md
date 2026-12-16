@@ -19,5 +19,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `requirements.lock` with SHA-256 hashes for Windows x64, macOS arm64 and Linux x64 on
   Python 3.11–3.13. Six models pinned to Hugging Face commits.
 - Privacy tests: no path or file name in output or errors, no network calls while transcribing.
-- CI: lint, unit tests on three operating systems, plugin validation, lock installation on three
-  operating systems and three Python versions.
+- CI: lint, unit tests on Windows and Linux, plugin validation, lock installation on Windows and
+  Linux with three Python versions. macOS jobs are paused until a macOS runner is available.

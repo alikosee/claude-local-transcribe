@@ -369,7 +369,9 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 - 2026-12-15 — **P3. Python 3.11–3.13.** Modelli testler 3.11 ile; 3.12 ve 3.13 CI'da kurulum ve birim testleriyle.
 - 2026-12-15 — **Ekran kartı:** 1.0'da CUDA Toolkit kurulmaz; ekran kartı "denendi, test edilmedi" diye yazılır (§4).
 - 2026-12-16 — **macOS CI:** depo public olana kadar macOS işleri yeniden çalıştırılmaz; o zamana kadar macOS
-  "henüz test edilmedi" diye yazılır (§4 madde 7). İşler CI'da kalır. Geliştirme ve ölçüm Windows'ta sürer.
+  "henüz test edilmedi" diye yazılır (§4 madde 7). macOS-26, `test.yml` ve `lock.yml` matrislerinden geçici olarak
+  çıkarıldı; public olunca geri eklenir (`tests/test_workflows.py` bu durumu sabitler). Geliştirme ve ölçüm
+  Windows'ta sürer.
 
 ---
 

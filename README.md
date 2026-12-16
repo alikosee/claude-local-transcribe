@@ -65,7 +65,7 @@ its own.
 | Windows x64, Python 3.11 | Unit tests, installation from the lock file, and transcription with real models (small, turbo, large-v3) on the CPU |
 | Windows x64, Linux x64 with Python 3.11 | Unit tests in CI |
 | Windows x64, Linux x64 with Python 3.11, 3.12, 3.13 | Installation from the lock file in CI |
-| macOS arm64 | Not yet tested. The CI jobs exist, but no macOS runner was available for the first run. |
+| macOS arm64 | Not yet tested. No macOS runner was available in CI, so the macOS jobs are paused for now. |
 
 Transcription with real models has been run only on Windows. Other combinations install the same
 pinned packages, but their model runs are untested.

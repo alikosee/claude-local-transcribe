@@ -65,7 +65,7 @@ başlatmaz.
 | Windows x64, Python 3.11 | Birim testleri, kilit dosyasından kurulum ve gerçek modellerle (small, turbo, large-v3) işlemcide çeviri |
 | Windows x64, Linux x64; Python 3.11 | CI'da birim testleri |
 | Windows x64, Linux x64; Python 3.11, 3.12, 3.13 | CI'da kilit dosyasından kurulum |
-| macOS arm64 | Henüz test edilmedi. CI işleri hazır, ancak ilk çalıştırmada GitHub boş macOS makinesi bulamadı. |
+| macOS arm64 | Henüz test edilmedi. CI'da boş macOS makinesi bulunamadığı için macOS işleri şimdilik durduruldu. |
 
 Gerçek modelle çeviri yalnız Windows'ta denendi. Diğer bileşimler aynı sabit paketleri kurar,
 ancak modelle çalıştırılmaları test edilmedi.

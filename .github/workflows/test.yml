@@ -28,7 +28,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-26.04, windows-2025, macos-26]
+        # macOS (macos-26) is paused until the repository is public: no macOS runner was acquired
+        # while it was private. See docs/design.md §10 (2026-12-16).
+        os: [ubuntu-26.04, windows-2025]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
