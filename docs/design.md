@@ -402,16 +402,17 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 
 ## 11. Kabul ölçütleri (sürüm 1.0.0)
 
-- [ ] `claude plugin validate` hatasız geçer.
-- [ ] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer. macOS, depo public olunca denenir
-  (§10, 2026-12-16).
-- [ ] Bütünleşik test ağ engelliyken geçer.
-- [ ] Çıktıda ve hata mesajlarında dosya yolu ya da adı yoktur (test kanıtlı).
-- [ ] Kurulum yalnız kilit dosyasından yapılır; karma uyuşmazsa durur.
-- [ ] README'deki her performans sayısının ölçüm koşulu yazılıdır; ölçülmemiş sayı yoktur.
+- [x] `claude plugin validate` hatasız geçer. (`--strict`, takip edilen dosyaların temiz kopyasında ve CI'da)
+- [ ] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer. Windows ve Ubuntu geçti; macOS, depo
+  public olunca denenir (§10, 2026-12-16).
+- [x] Bütünleşik test ağ engelliyken geçer. (Python ağ çağrıları engelli; 7/7 geçti)
+- [x] Çıktıda ve hata mesajlarında dosya yolu ya da adı yoktur (test kanıtlı). (`test_privacy.py`, 15 senaryo)
+- [x] Kurulum yalnız kilit dosyasından yapılır; karma uyuşmazsa durur. (`pip --require-hashes`, test ve CI)
+- [x] README'deki her performans sayısının ölçüm koşulu yazılıdır; ölçülmemiş sayı yoktur. (`docs/benchmarks.md`)
 - [x] Kullanıcının kendi Türkçe kaydı doğru yazıya çevrilir ve kullanıcı metni onaylar. Kaydın kendisi ve metni depoya
   girmez. (2026-12-16: Claude Code içinde `/local-transcribe:transcribe` ile turbo; kullanıcı onayladı.)
-- [ ] Bağımsız bir kod incelemesi yapılmış, bulgular giderilmiş ya da gerekçesiyle kaydedilmiştir.
+- [x] Bağımsız bir kod incelemesi yapılmış, bulgular giderilmiş ya da gerekçesiyle kaydedilmiştir.
+  (`docs/review-1.0.0.md`)
 
 ---
 
