@@ -7,10 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-16
+
 ### Added
 
-- Video files: the speech in a video's first audio stream is transcribed; the picture is ignored.
-  Tested on Windows with MP4 (H.264/AAC) and WebM (VP9/Opus).
+- Video files are now tested and documented. They already worked in 1.0.0: the speech in a video's
+  first audio stream is transcribed and the picture is ignored. Tested on Windows with MP4
+  (H.264/AAC) and WebM (VP9/Opus).
 
 ### Fixed
 
@@ -38,5 +41,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - CI: lint, unit tests on Windows and Linux, plugin validation, lock installation on Windows and
   Linux with three Python versions. macOS jobs are paused until a macOS runner is available.
 
-[Unreleased]: https://github.com/alikosee/claude-local-transcribe/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/alikosee/claude-local-transcribe/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v1.0.1
 [1.0.0]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v1.0.0
