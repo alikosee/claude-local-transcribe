@@ -15,6 +15,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   setup, and marks low-confidence words as `⟨…?⟩`.
 - Default model `turbo` (large-v3-turbo), chosen from CPU measurements on Turkish speech
   (`docs/benchmarks.md`).
+- `--duration` prints a recording's length without loading a model, so long recordings run in
+  the background.
 - Output formats `txt`, `json` and `srt`; `--out` writes a file instead of printing and never
   overwrites.
 - `--device auto` uses an NVIDIA GPU when it works and falls back to the CPU otherwise.
