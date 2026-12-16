@@ -86,10 +86,18 @@ hız ve bellek [Performans](#performans) bölümündedir.
 
 ## Performans
 
-<!-- Plan Görev 9'daki ölçümlerden sonra docs/benchmarks.md'den doldurulur. -->
+01:13 uzunluğunda bir Türkçe konuşma kaydı, işlemcide (`int8`), AMD Ryzen 7 7800X3D, Windows 11,
+faster-whisper 1.2.1:
 
-Ölçülen sonuçlar, her ölçümün makinesi ve koşullarıyla birlikte
-[docs/benchmarks.md](docs/benchmarks.md) dosyasındadır. Burada ölçülmemiş hiçbir sayı yer almaz.
+| Model | Çeviri süresi | RTF | En yüksek RAM |
+|---|---|---|---|
+| small | 13,3 sn | 0,18 | 726 MB |
+| turbo | 17,2 sn | 0,24 | 1.969 MB |
+| large-v3 | 46,6 sn | 0,64 | 3.428 MB |
+
+RTF, çeviri süresinin kayıt süresine oranıdır; 1'in altı gerçek zamandan hızlı demektir. Süreler
+modelin yüklenmesini (1–6 sn) içermez. Tek kayıt, tek makine: sizin sonuçlarınız farklı olur. Ölçüm
+koşullarının tamamı [docs/benchmarks.md](docs/benchmarks.md) dosyasındadır.
 
 ## Ekran kartı
 

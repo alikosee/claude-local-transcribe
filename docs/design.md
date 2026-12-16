@@ -145,7 +145,9 @@ kaydın süresi, dil, model, cihaz, hassasiyet.
   macOS-26 işleri hiç başlamadı: "The job was not acquired by Runner of type hosted even after multiple attempts";
   GitHub, macOS arm64 makinelerinde kapasite sıkıntısı bildirdi. macOS test edilmedi. macOS matristen çıkarıldıktan
   sonra (2026-12-16, commit `ef41579`) `test` 26 sn'de, `lock` 37 sn'de başarıyla bitti.
-- (1) ve (2) `docs/benchmarks.md` dosyasındadır.
+- (1) Ölçüldü (2026-12-16; Ryzen 7 7800X3D, Windows 11, 01:13 Türkçe kayıt, işlemci, int8, `--language tr`):
+  small 13,3 sn / 726 MB, turbo 17,2 sn / 1.969 MB, large-v3 46,6 sn / 3.428 MB en yüksek RAM. Koşullar ve
+  yükleme süreleri `docs/benchmarks.md` dosyasında. (2) ölçülmedi: ekran kartında çeviri çalışmadı (madde 4).
 
 ---
 

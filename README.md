@@ -86,10 +86,18 @@ recording are in [Performance](#performance).
 
 ## Performance
 
-<!-- Filled from docs/benchmarks.md after the measurements of plan Task 9. -->
+One 01:13 Turkish speech recording on the CPU (`int8`), AMD Ryzen 7 7800X3D, Windows 11,
+faster-whisper 1.2.1:
 
-Measured results, with the machine and the conditions of each run, are in
-[docs/benchmarks.md](docs/benchmarks.md). No number appears here that was not measured.
+| Model | Transcribe | RTF | Peak RAM |
+|---|---|---|---|
+| small | 13.3 s | 0.18 | 726 MB |
+| turbo | 17.2 s | 0.24 | 1,969 MB |
+| large-v3 | 46.6 s | 0.64 | 3,428 MB |
+
+RTF is transcribe time divided by audio length; below 1 is faster than real time. Times exclude
+loading the model (1–6 s). One recording on one machine: your numbers will differ. Full conditions
+are in [docs/benchmarks.md](docs/benchmarks.md).
 
 ## GPU
 
