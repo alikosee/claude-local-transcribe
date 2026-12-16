@@ -164,6 +164,32 @@ def test_audio_error_maps_to_bad_audio_without_path(audio_file, models_dir):
     assert audio_file.name not in e.value.message
 
 
+def test_unreadable_audio_is_found_before_loading_a_model(audio_file, models_dir):
+    backend = FakeBackend(audio_error=FakeAudioError("Invalid data found"))
+    with pytest.raises(TranscribeError) as e:
+        run(audio_file, models_dir, backend)
+    assert e.value.code is ExitCode.BAD_AUDIO
+    assert backend.loads == []
+
+
+def test_file_without_audio_stream_is_bad_audio(audio_file, models_dir):
+    # A video with no sound: the real backend's audio_duration raises this before decoding.
+    no_stream = TranscribeError(ExitCode.BAD_AUDIO, "the audio file could not be read or decoded")
+    backend = FakeBackend(audio_error=no_stream)
+    with pytest.raises(TranscribeError) as e:
+        run(audio_file, models_dir, backend)
+    assert e.value.code is ExitCode.BAD_AUDIO
+    assert backend.loads == []
+
+
+def test_decode_error_during_transcription_is_bad_audio(audio_file, models_dir):
+    backend = FakeBackend(decode_error=FakeAudioError(f"Invalid data: '{audio_file}'"))
+    with pytest.raises(TranscribeError) as e:
+        run(audio_file, models_dir, backend)
+    assert e.value.code is ExitCode.BAD_AUDIO
+    assert audio_file.name not in e.value.message
+
+
 def test_missing_audio_file_is_bad_audio(tmp_path, models_dir):
     with pytest.raises(TranscribeError) as e:
         run(tmp_path / "missing.wav", models_dir, FakeBackend())

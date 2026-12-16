@@ -34,6 +34,9 @@ ve ineceğini boyutlarıyla birlikte gösterir ve sizin "evet" demenizi bekler.
 /transcribe ders.wav --model large-v3 --format srt --out ./altyazilar
 ```
 
+Video dosyası da verilebilir: ses kanalındaki konuşma yazıya çevrilir, görüntü dikkate alınmaz
+(Windows'ta MP4 ve WebM ile denendi).
+
 Aynı adda başka bir komut yoksa kısa `/transcribe` da çalışır. Claude çeviriyi yapar, söyleneni
 özetler ve emin olunmayan yerleri ayrıca listeler. Çıktı şöyle görünür:
 

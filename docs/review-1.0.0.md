@@ -38,7 +38,7 @@ and no `__pycache__` appeared in the plugin folder.
 | 8 | After a CUDA failure, the CPU retry runs inside the `except` block, so the GPU model can stay in memory until the retry ends. | This only matters when CUDA loads and then fails during decoding. The fallback still gives the right result. Planned for a later release. |
 | 9 | One real run took 01:06, against 17.2 s in the benchmark. | Explained: an unrelated process was using about 12 CPU cores at the time. Under that same load, `--device auto` and `--device cpu` took 25 s and 27 s, so the CUDA attempt is not the cause. The published numbers state their conditions. |
 | 11 | The audio path is in double quotes, so Bash expands `$` and backticks in a file name. | Such file names are rare. Single quotes would break on apostrophes, which are more common. Kept as is. |
-| 16 | A file with no audio stream may end with exit code 1 instead of 5 during transcription. | Not reproduced. `--duration` already returns 5 for it, so Claude learns before transcribing. Planned for a later release. |
+| 16 | A file with no audio stream may end with exit code 1 instead of 5 during transcription. | Not reproduced. `--duration` already returns 5 for it, so Claude learns before transcribing. Planned for a later release. **Update after 1.0.0:** reproduced with a video without sound (exit code 1, `IndexError`) and fixed; see `CHANGELOG.md`, Unreleased. |
 
 ## Open checks
 

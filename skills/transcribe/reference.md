@@ -6,7 +6,7 @@ Loaded on demand from SKILL.md. Everything here runs on the user's computer.
 
 | Option | Values | Default | Meaning |
 |---|---|---|---|
-| `AUDIO` | path | (required) | Audio file. Any format PyAV (bundled FFmpeg) can decode. |
+| `AUDIO` | path | (required) | Audio or video file. Any format PyAV (bundled FFmpeg) can decode; in a video only the first audio stream is used. |
 | `--model` | `tiny`, `base`, `small`, `medium`, `turbo`, `large-v3` | `turbo` | Model folder under `models/`. |
 | `--language` | `auto` or a code such as `tr`, `en` | `auto` | `auto` detects the language from the start of the audio. |
 | `--device` | `auto`, `cpu`, `cuda` | `auto` | `auto` uses an NVIDIA GPU when CTranslate2 sees one and falls back to the CPU if it fails. |

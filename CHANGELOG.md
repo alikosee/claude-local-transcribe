@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- Video files: the speech in a video's first audio stream is transcribed; the picture is ignored.
+  Tested on Windows with MP4 (H.264/AAC) and WebM (VP9/Opus).
+
+### Fixed
+
+- A file with no audio stream, such as a video without sound, now ends with exit code 5 before a
+  model is loaded, instead of exit code 1.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

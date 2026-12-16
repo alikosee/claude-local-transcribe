@@ -112,6 +112,8 @@ class FakeModel:
         b.transcribe_calls.append({"audio": audio, "device": self.device, **kwargs})
         if b.audio_error is not None:
             raise b.audio_error
+        if b.decode_error is not None:
+            raise b.decode_error
         if b.language_error and kwargs.get("language") is not None:
             raise ValueError(f"'{kwargs['language']}' is not a valid language code")
         info = SimpleNamespace(language=b.language, language_probability=0.97, duration=b.duration)
@@ -134,6 +136,7 @@ class FakeBackend:
         fail_at="iterate",
         segments=None,
         audio_error=None,
+        decode_error=None,
         language_error=False,
         internal_error=None,
         language="tr",
@@ -143,7 +146,8 @@ class FakeBackend:
         self.fail_on = fail_on
         self.fail_at = fail_at
         self.segments = default_fw_segments() if segments is None else segments
-        self.audio_error = audio_error
+        self.audio_error = audio_error  # the file cannot be opened: raised by every read
+        self.decode_error = decode_error  # the file opens, decoding fails: raised by transcribe
         self.language_error = language_error
         self.internal_error = internal_error
         self.language = language

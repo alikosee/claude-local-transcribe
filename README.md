@@ -34,6 +34,9 @@ shows exactly what would be installed and downloaded, with sizes, and waits for 
 /transcribe lecture.wav --model large-v3 --format srt --out ./subtitles
 ```
 
+A video file works too: the speech in its sound track is transcribed and the picture is ignored
+(tested on Windows with MP4 and WebM).
+
 `/transcribe` works as a short form when no other command has that name. Claude runs the
 transcription, summarizes what was said, and lists the uncertain passages separately. Output
 looks like this:

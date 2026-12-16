@@ -48,6 +48,47 @@ runpy.run_path(sys.argv[0], run_name="__main__")
 """
 
 
+# Builds a video from the synthesized speech with the environment's PyAV: moving colour frames,
+# plus the speech as the audio stream unless the third argument is "0".
+MUX_VIDEO = r"""
+import sys, wave
+import av, numpy as np
+wav_path, out_path, with_audio = sys.argv[1], sys.argv[2], sys.argv[3] == "1"
+video_codec, audio_codec, audio_rate = {
+    ".mp4": ("libx264", "aac", 44100),
+    ".webm": ("libvpx-vp9", "libopus", 48000),
+}[out_path[out_path.rindex("."):]]
+with wave.open(wav_path) as w:
+    rate = w.getframerate()
+    pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
+fps, width, height = 25, 640, 360
+with av.open(out_path, "w") as out:
+    video = out.add_stream(video_codec, rate=fps)
+    video.width, video.height, video.pix_fmt = width, height, "yuv420p"
+    if with_audio:
+        audio = out.add_stream(audio_codec, rate=audio_rate, layout="mono")
+    x = np.linspace(0, 1, width)[None, :]
+    y = np.linspace(0, 1, height)[:, None]
+    count = int(len(pcm) / rate * fps) + 1
+    for i in range(count):
+        t = i / count
+        rgb = np.stack(np.broadcast_arrays(
+            (x + t) % 1 * 255, y * 255 + 0 * x, (1 - x) * (1 - t) * 255 + 0 * y), axis=-1)
+        rgb[height - 24:, : int(width * (i + 1) / count)] = 255
+        frame = av.VideoFrame.from_ndarray(rgb.astype(np.uint8), format="rgb24")
+        frame.pts = i
+        out.mux(video.encode(frame))
+    out.mux(video.encode())
+    if with_audio:
+        for start in range(0, len(pcm), 1024):
+            chunk = pcm[start:start + 1024].reshape(1, -1)
+            frame = av.AudioFrame.from_ndarray(chunk, format="s16", layout="mono")
+            frame.sample_rate, frame.pts = rate, start
+            out.mux(audio.encode(frame))
+        out.mux(audio.encode())
+"""
+
+
 @pytest.fixture(scope="session")
 def data_dir() -> Path:
     return Path(os.environ["LT_DATA_DIR"]).resolve()
@@ -67,6 +108,16 @@ def speech_wav(tmp_path_factory) -> Path:
     subprocess.run(
         ["powershell", "-NoProfile", "-NonInteractive", "-Command", SYNTHESIZE],
         env=env,
+        check=True,
+        capture_output=True,
+    )
+    assert path.stat().st_size > 10_000
+    return path
+
+
+def make_video(python, speech_wav, path: Path, with_audio: bool = True) -> Path:
+    subprocess.run(
+        [python, "-I", "-c", MUX_VIDEO, str(speech_wav), str(path), "1" if with_audio else "0"],
         check=True,
         capture_output=True,
     )
@@ -151,3 +202,24 @@ def test_duration_probe_real_audio(python, speech_wav):
     result = transcribe(python, speech_wav, "--duration")
     assert result.returncode == 0, result.stderr
     assert re.fullmatch(r"audio: 00:0[1-9]\n", result.stdout), result.stdout
+
+
+@pytest.mark.parametrize("suffix", [".mp4", ".webm"])
+def test_video_file_speech_is_transcribed(python, speech_wav, tmp_path, suffix):
+    video = make_video(python, speech_wav, tmp_path / f"Video Kaydı ğüş{suffix}")
+    probe = transcribe(python, video, "--duration")
+    assert probe.returncode == 0, probe.stderr
+    assert re.fullmatch(r"audio: 00:0[1-9]\n", probe.stdout), probe.stdout
+    result = transcribe(python, video, "--model", "small", "--language", "en", "--device", "cpu")
+    assert result.returncode == 0, result.stderr
+    assert_words(result.stdout)
+    assert "Video" not in result.stdout + result.stderr
+
+
+def test_video_without_audio_is_bad_audio(python, speech_wav, tmp_path):
+    video = make_video(python, speech_wav, tmp_path / "Sessiz Video ğüş.mp4", with_audio=False)
+    for args in (("--duration",), ("--model", "small", "--device", "cpu")):
+        result = transcribe(python, video, *args)
+        assert result.returncode == 5, (args, result.returncode, result.stderr)
+        assert result.stderr == "error: the audio file could not be read or decoded\n"
+        assert "Sessiz" not in result.stdout + result.stderr

@@ -161,6 +161,9 @@ def transcribe_file(
     if not audio.is_file():
         raise TranscribeError(ExitCode.BAD_AUDIO, BAD_AUDIO_MESSAGE)
     path = str(model_path(models_dir, model))
+    # Opening the container first finds an unreadable file, or a video with no sound, before a
+    # model is loaded; faster-whisper 1.2.1 raises IndexError on a file with no audio stream.
+    probe_duration(audio, backend)
     cuda_count = 0 if device == "cpu" else backend.cuda_device_count()
     used_device = resolve_device(device, cuda_count)
     used_compute = resolve_compute_type(compute_type, used_device)

@@ -26,6 +26,7 @@ Claude yazıyı okur ve kullanıcıya ne anladığını söyler.
 
 - Bulut tabanlı çeviri servisleri.
 - Ses analizi, spektrogram, konuşmacı cinsiyeti tahmini, ses etiketleme. Yalnız konuşmayı yazıya çevirir.
+- Videonun görüntüsü. Video dosyasında yalnız ilk ses akışındaki konuşma çevrilir (§10, 2026-12-16).
 - Gerçek zamanlı mikrofon dinleme.
 - Konuşmacı ayırma (diarization). İleride ayrı bir sürüm olarak düşünülebilir.
 
@@ -397,6 +398,14 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
   "henüz test edilmedi" diye yazılır (§4 madde 7). macOS-26, `test.yml` ve `lock.yml` matrislerinden geçici olarak
   çıkarıldı; public olunca geri eklenir (`tests/test_workflows.py` bu durumu sabitler). Geliştirme ve ölçüm
   Windows'ta sürer.
+- 2026-12-16 — **Video dosyaları (1.0.0'dan sonra).** faster-whisper 1.2.1 dosyayı PyAV ile açar ve yalnız ilk ses
+  akışını çözer (`faster_whisper/audio.py`, `container.decode(audio=0)`); görüntü atlanır. Windows'ta denendi:
+  PyAV ile üretilen MP4 (H.264/AAC) ve WebM (VP9/Opus) test videoları (konuşma Windows SAPI ile İngilizce
+  sentezlendi) small ile doğru çevrildi; `--duration` sesin süresini verdi. 11 sn'lik MP4'ü turbo işlemcide 10 sn'de
+  çevirdi (tek ölçüm; bilgisayarın o andaki yükü denetlenmedi). Sesi olmayan video çeviride "IndexError" ile çıkış kodu 1
+  veriyordu (son incelemenin 16. bulgusu); artık model yüklenmeden önce dosya açılıp ses akışı aranır ve çıkış kodu
+  5 olur. Testler: `tests/integration/test_transcribe_integration.py` (video), `tests/test_engine.py`. Diğer video
+  biçimleri ve macOS/Linux denenmedi.
 
 ---
 
