@@ -74,7 +74,7 @@ denendi. Git Bash yoksa Windows'taki Claude Code'da Bash aracı bulunmaz (Claude
 |---|---|
 | Windows x64, Python 3.11 | Birim testleri, kilit dosyasından kurulum ve gerçek modellerle (small, turbo, large-v3) işlemcide çeviri |
 | Windows x64, Linux x64, macOS arm64; Python 3.11 | CI'da birim testleri |
-| Windows x64, Linux x64, macOS arm64; Python 3.11, 3.12, 3.13 | CI'da kilit dosyasından kurulum |
+| Windows x64, Linux x64, macOS arm64; Python 3.11, 3.12, 3.13 | CI'da kilit dosyasından kurulum ve kurulan ortamla bir ses dosyasını çözme |
 
 Gerçek modelle çeviri yalnız Windows'ta denendi. Diğer bileşimler aynı sabit paketleri kurar,
 ancak modelle çalıştırılmaları test edilmedi.

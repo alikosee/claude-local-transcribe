@@ -140,7 +140,9 @@ kaydın süresi, dil, model, cihaz, hassasiyet.
   found or cannot be loaded" hatası veriyor. cuDNN 9 (`cudnn64_9.dll`) pakette geliyor, cuBLAS gelmiyor. PyPI'deki
   `nvidia-cublas-cu12` 12.9.3.13 yalnız Linux için yayımlanmış. Kullanıcı 1.0'da CUDA Toolkit kurulmamasına karar
   verdi; ekran kartı "test edilmedi" diye yazılır.
-- (5) Python 3.12 ve 3.13: kilit dosyasından kurulum CI'da denenir (`lock.yml`); modelle çalıştırma denenmedi.
+- (5) Python 3.12 ve 3.13: kilit dosyasından kurulum ve, 1.0.2'den beri, kurulan ortamla bir ses dosyasını çözme
+  CI'da denenir (`lock.yml`); ilk çözme sonucu commit `fdb6deb`'de dokuz kurulum işinin hepsinde geçti (§10).
+  Modelle çalıştırma denenmedi.
 - (6) faster-whisper 1.2.1 Requires-Dist: `ctranslate2<5,>=4.0`, `huggingface-hub>=0.21`, `tokenizers<1,>=0.13`,
   `onnxruntime<2,>=1.14`, `av>=11`, `tqdm` (PyPI JSON). Kilitlenmiş tam liste: `requirements.lock`; 1.0.2'den beri
   25 paket (numpy Python sürümüne göre iki sürümle, 26 satır).

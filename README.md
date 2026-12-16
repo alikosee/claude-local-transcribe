@@ -74,7 +74,7 @@ documentation, "Tools reference"), so expect a prompt for each transcription.
 |---|---|
 | Windows x64, Python 3.11 | Unit tests, installation from the lock file, and transcription with real models (small, turbo, large-v3) on the CPU |
 | Windows x64, Linux x64, macOS arm64 with Python 3.11 | Unit tests in CI |
-| Windows x64, Linux x64, macOS arm64 with Python 3.11, 3.12, 3.13 | Installation from the lock file in CI |
+| Windows x64, Linux x64, macOS arm64 with Python 3.11, 3.12, 3.13 | Installation from the lock file, and decoding an audio file with it, in CI |
 
 Transcription with real models has been run only on Windows. Other combinations install the same
 pinned packages, but their model runs are untested.
