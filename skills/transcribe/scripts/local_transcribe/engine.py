@@ -35,6 +35,8 @@ class Backend(Protocol):
 
     def is_audio_error(self, exc: BaseException) -> bool: ...
 
+    def audio_duration(self, audio: str) -> float | None: ...
+
 
 class FasterWhisperBackend:
     """The real backend. Raises TranscribeError(NO_ENV) when faster-whisper is missing."""
@@ -66,6 +68,34 @@ class FasterWhisperBackend:
         except ImportError:
             return False
         return isinstance(exc, FFmpegError)
+
+    def audio_duration(self, audio: str) -> float | None:
+        """Length from the container's metadata, without decoding; None when it is not stored."""
+        try:
+            import av
+        except ImportError:
+            raise TranscribeError(ExitCode.NO_ENV, NO_ENV_MESSAGE) from None
+        with av.open(audio) as container:
+            if not container.streams.audio:
+                raise TranscribeError(ExitCode.BAD_AUDIO, BAD_AUDIO_MESSAGE)
+            stream = container.streams.audio[0]
+            if stream.duration is not None and stream.time_base is not None:
+                return float(stream.duration * stream.time_base)
+            if container.duration is not None:
+                return container.duration / av.time_base
+        return None
+
+
+def probe_duration(audio: Path, backend: Backend) -> float | None:
+    """The recording's length in seconds, read without loading a model."""
+    try:
+        return backend.audio_duration(str(audio))
+    except TranscribeError:
+        raise
+    except Exception as exc:
+        if backend.is_audio_error(exc):
+            raise TranscribeError(ExitCode.BAD_AUDIO, BAD_AUDIO_MESSAGE) from None
+        raise
 
 
 def resolve_device(requested: str, cuda_count: int) -> str:

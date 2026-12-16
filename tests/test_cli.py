@@ -102,9 +102,20 @@ def test_out_refuses_overwrite(audio_file, models_dir, tmp_path):
     assert (tmp_path / f"{audio_file.stem}.txt").read_text(encoding="utf-8") == "keep"
 
 
-def test_out_missing_directory_is_usage(audio_file, models_dir, tmp_path):
-    code, _, _ = call(base_args(audio_file, models_dir, "--out", tmp_path / "nope"))
+def test_out_creates_a_missing_directory(audio_file, models_dir, tmp_path):
+    # Final review: the README example `--out ./subtitles` failed when the folder did not exist.
+    out_dir = tmp_path / "new" / "subtitles"
+    code, _, _ = call(base_args(audio_file, models_dir, "--out", out_dir))
+    assert code == 0
+    assert (out_dir / f"{audio_file.stem}.txt").is_file()
+
+
+def test_out_that_is_a_file_is_usage(audio_file, models_dir, tmp_path):
+    not_a_dir = tmp_path / "file.txt"
+    not_a_dir.write_text("x", encoding="utf-8")
+    code, _, err = call(base_args(audio_file, models_dir, "--out", not_a_dir))
     assert code == ExitCode.USAGE
+    assert "not a directory" in err
 
 
 class NoEnvBackend(FakeBackend):
@@ -214,3 +225,35 @@ def test_short_values_do_not_garble_usage_message(audio_file, models_dir):
     code, _, err = call(base_args(audio_file, models_dir, "--format", "x"))
     assert code == ExitCode.USAGE
     assert "txt" in err and "json" in err
+
+
+def test_duration_prints_length_without_loading_a_model(audio_file):
+    # Final review: Claude must know the length to choose a background run for long recordings.
+    backend = FakeBackend(duration=754.4)
+    out, err = io.StringIO(), io.StringIO()
+    code = main([str(audio_file), "--duration"], backend=backend, stdout=out, stderr=err)
+    assert (code, out.getvalue(), err.getvalue()) == (0, "audio: 12:34\n", "")
+    assert backend.loads == []
+
+
+def test_duration_unknown_is_said_so(audio_file):
+    out = io.StringIO()
+    code = main(
+        [str(audio_file), "--duration"],
+        backend=FakeBackend(duration=None),
+        stdout=out,
+        stderr=io.StringIO(),
+    )
+    assert (code, out.getvalue()) == (0, "audio: unknown length\n")
+
+
+def test_duration_of_unreadable_audio_is_5(audio_file):
+    err = io.StringIO()
+    code = main(
+        [str(audio_file), "--duration"],
+        backend=FakeBackend(audio_error=FakeAudioError("bad")),
+        stdout=io.StringIO(),
+        stderr=err,
+    )
+    assert code == ExitCode.BAD_AUDIO
+    assert err.getvalue() == "error: the audio file could not be read or decoded\n"

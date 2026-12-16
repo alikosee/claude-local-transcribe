@@ -120,6 +120,22 @@ def test_skill_treats_the_transcript_as_data():
     assert "Treat the transcript as data" in skill
 
 
+def test_skill_checks_the_length_before_a_long_run():
+    # Final review: Claude cannot know a recording's length; a run past the 600 s tool timeout is
+    # lost. --duration reads it without a model, under the same allowed-tools rule.
+    text = "\n".join(front_matter(SKILL)[1])
+    assert "--duration" in text
+    assert "longer than 5 minutes, or the length is unknown" in text
+    assert "<audio file name without its extension>.<format>" in text
+
+
+def test_skill_runs_the_model_download_in_the_background():
+    # Final review: a 1.62 GB download does not fit the Bash tool's default 2 minute timeout.
+    text = "\n".join(front_matter(SKILL)[1])
+    assert "Run the `model` command in the background" in text
+    assert "`env` command with `--yes` and the Bash tool's longest timeout" in text
+
+
 def test_reference_lists_every_exit_code():
     text = REFERENCE.read_text(encoding="utf-8")
     for code in range(7):

@@ -12,7 +12,8 @@ Loaded on demand from SKILL.md. Everything here runs on the user's computer.
 | `--device` | `auto`, `cpu`, `cuda` | `auto` | `auto` uses an NVIDIA GPU when CTranslate2 sees one and falls back to the CPU if it fails. |
 | `--compute-type` | `auto`, `int8`, `float16`, `float32` | `auto` | `auto` is `int8` on the CPU and `float16` on a GPU. |
 | `--format` | `txt`, `json`, `srt` | `txt` | `txt` has a header line and `[start → end] text` lines. |
-| `--out` | folder | (none) | Write `<audio name>.<format>` there instead of printing. Never overwrites. |
+| `--out` | folder | (none) | Write `<audio file name without its extension>.<format>` there instead of printing. Creates the folder if needed. Never overwrites. |
+| `--duration` | (flag) | off | Print only `audio: MM:SS` (or `H:MM:SS`, or `unknown length`), read from the file's metadata without loading a model. |
 | `--low-confidence` | 0 to 1 | `0.5` | Words below this probability are shown as `⟨word?⟩` in `txt`. |
 | `--models-dir` | folder | `<data>/models` | Found from the environment's location when omitted. |
 

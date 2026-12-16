@@ -163,6 +163,11 @@ class FakeBackend:
     def is_audio_error(self, exc):
         return isinstance(exc, FakeAudioError)
 
+    def audio_duration(self, audio):
+        if self.audio_error is not None:
+            raise self.audio_error
+        return self.duration
+
 
 @pytest.fixture
 def models_dir(tmp_path):

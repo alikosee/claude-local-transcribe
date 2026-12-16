@@ -238,9 +238,10 @@ transcribe.py AUDIO
   --device {auto,cpu,cuda}                            varsayılan: auto (cuda yoksa cpu)
   --compute-type {auto,int8,float16,float32}          varsayılan: auto (cpu→int8, cuda→float16)
   --format {txt,json,srt}                             varsayılan: txt
-  --out DIR                                           verilmezse standart çıktı
+  --out DIR                                           verilmezse standart çıktı; klasör yoksa oluşturulur
   --low-confidence FLOAT                              varsayılan: 0.5 (altındaki kelimeler işaretlenir)
   --models-dir DIR                                    varsayılan: ortamın yanındaki models/ (<data>/models)
+  --duration                                          yalnız kaydın süresini yazar; model yüklenmez
 ```
 
 **Çıktı (txt):**
@@ -385,6 +386,11 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
   çalıştırır; denemede izin sorulmadı. Kurulumu dosya okuyarak denetlemek de (veri klasörü çalışma klasörü dışında)
   izin istiyordu; artık önce çeviri denenir, çıkış kodu 3 ya da 4 ise kurulum adımına geçilir. Git Bash olmayan
   Windows denenmedi; README orada izin sorulacağını yazar.
+- 2026-12-16 — **Son incelemeden sonra uzun kayıt ve kurulum.** Claude kaydın süresini önceden bilemiyordu;
+  `--duration` eklendi (model yüklemez, aynı izin kuralıyla çalışır). 5 dakikadan uzun ya da süresi bilinmeyen
+  kayıt arka planda ve `--out` ile çevrilir. Eşik: ölçülen en yavaş RTF 0,64 (large-v3, §4), aracın sınırı 600 sn;
+  daha yavaş bilgisayarlar ölçülmediği için 5 dakika seçildi. Model indirmesi de arka planda çalışır; ortam
+  kurulumu en uzun zaman aşımıyla. Ortamın kuru çalıştırması ölçülen boyutu (§4 madde 3) yazar.
 - 2026-12-16 — **macOS CI:** depo public olana kadar macOS işleri yeniden çalıştırılmaz; o zamana kadar macOS
   "henüz test edilmedi" diye yazılır (§4 madde 7). macOS-26, `test.yml` ve `lock.yml` matrislerinden geçici olarak
   çıkarıldı; public olunca geri eklenir (`tests/test_workflows.py` bu durumu sabitler). Geliştirme ve ölçüm

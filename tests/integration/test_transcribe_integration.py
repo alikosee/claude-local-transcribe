@@ -7,6 +7,7 @@ in the repository. Run with: pytest -m integration
 
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -144,3 +145,9 @@ def test_corrupt_audio_exit_5(python, tmp_path):
     assert result.returncode == 5
     assert result.stderr == "error: the audio file could not be read or decoded\n"
     assert "Bozuk" not in result.stdout + result.stderr
+
+
+def test_duration_probe_real_audio(python, speech_wav):
+    result = transcribe(python, speech_wav, "--duration")
+    assert result.returncode == 0, result.stderr
+    assert re.fullmatch(r"audio: 00:0[1-9]\n", result.stdout), result.stdout

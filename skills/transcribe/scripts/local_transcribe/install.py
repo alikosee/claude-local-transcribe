@@ -33,6 +33,14 @@ SAMPLE_RATE = 16_000
 Runner = Callable[[Sequence[str]], int]
 
 
+# docs/design.md §4 (3), 2026-12-15: PyPI wheel sizes for the lock, and the venv on disk after
+# installation. Other platforms and Python versions install different wheels.
+ENV_SIZE = (
+    "about 92.4 MB to download and 329.4 MB installed "
+    "(measured on Windows x64 with Python 3.11; other systems differ)"
+)
+
+
 def python_version() -> tuple[int, int]:
     return sys.version_info[:2]
 
@@ -118,6 +126,7 @@ def _env(data_dir: Path, yes: bool, runner: Runner, out: TextIO) -> int:
         out.write("Runtime environment (dry run: nothing is installed)\n")
         out.write(f"  python: {version[0]}.{version[1]}\n")
         out.write(f"  target: {target}\n")
+        out.write(f"  size: {ENV_SIZE}\n")
         out.write("  packages (from requirements.lock, sha256-checked, wheels only):\n")
         for line in lock_requirements():
             out.write(f"    {line}\n")

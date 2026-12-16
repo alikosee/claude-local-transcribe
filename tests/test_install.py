@@ -52,6 +52,13 @@ def test_env_dry_run_installs_nothing(tmp_path):
     assert not (tmp_path / "venv").exists()
 
 
+def test_env_dry_run_states_the_measured_size(tmp_path):
+    # Final review: consent needs a size. The values are the design §4 (3) measurement.
+    _, out = call(["env", "--data-dir", tmp_path])
+    assert "about 92.4 MB to download and 329.4 MB installed" in out
+    assert "measured on Windows x64 with Python 3.11; other systems differ" in out
+
+
 def test_env_yes_runs_venv_pip_and_import_check(tmp_path):
     runner = Recorder()
     code, _ = call(["env", "--data-dir", tmp_path, "--yes"], runner=runner)

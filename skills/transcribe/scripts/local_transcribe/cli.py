@@ -11,9 +11,15 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TextIO
 
-from .engine import Backend, FasterWhisperBackend, default_models_dir, transcribe_file
+from .engine import (
+    Backend,
+    FasterWhisperBackend,
+    default_models_dir,
+    probe_duration,
+    transcribe_file,
+)
 from .errors import ExitCode, TranscribeError
-from .render import FORMATS, render
+from .render import FORMATS, format_duration, render
 
 MODEL_NAMES: tuple[str, ...] = ("tiny", "base", "small", "medium", "turbo", "large-v3")
 DEFAULT_MODEL = "turbo"
@@ -91,6 +97,11 @@ def build_parser(out: TextIO | None = None) -> argparse.ArgumentParser:
         metavar="DIR",
         help="folder holding one sub-folder per model (default: <data>/models beside the venv)",
     )
+    parser.add_argument(
+        "--duration",
+        action="store_true",
+        help="print only the recording's length, without loading a model",
+    )
     return parser
 
 
@@ -124,6 +135,12 @@ def main(
 
 def _run(argv: list[str], backend: Backend | None, stdout: TextIO) -> int:
     args = build_parser(stdout).parse_args(argv)
+    if args.duration:
+        seconds = probe_duration(Path(args.audio), backend or FasterWhisperBackend())
+        length = "unknown length" if seconds is None else format_duration(seconds)
+        stdout.write(f"audio: {length}\n")
+        stdout.flush()
+        return int(ExitCode.OK)
     if not 0.0 <= args.low_confidence <= 1.0:
         raise TranscribeError(ExitCode.USAGE, "--low-confidence must be between 0 and 1")
     models_dir = args.models_dir or default_models_dir()
@@ -132,8 +149,8 @@ def _run(argv: list[str], backend: Backend | None, stdout: TextIO) -> int:
     audio = Path(args.audio)
     out_file = None
     if args.out is not None:
-        if not args.out.is_dir():
-            raise TranscribeError(ExitCode.USAGE, "the --out directory does not exist")
+        if args.out.exists() and not args.out.is_dir():
+            raise TranscribeError(ExitCode.USAGE, "the --out path is not a directory")
         out_file = args.out / f"{audio.stem}.{args.format}"
         if out_file.exists():
             raise _file_exists()
@@ -153,6 +170,7 @@ def _run(argv: list[str], backend: Backend | None, stdout: TextIO) -> int:
         stdout.write(text)
     else:
         try:
+            out_file.parent.mkdir(parents=True, exist_ok=True)
             with open(out_file, "x", encoding="utf-8", newline="\n") as f:
                 f.write(text)
         except FileExistsError:

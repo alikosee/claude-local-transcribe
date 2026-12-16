@@ -42,6 +42,10 @@ def scenarios(audio_file, models_dir, out_dir):
         "apostrophe_choice": ([audio_file, *common, "--model", apostrophe], FakeBackend()),
         "apostrophe_float": ([audio_file, *common, "--low-confidence", apostrophe], FakeBackend()),
         "abbreviated_option": ([audio_file, *common, f"--mo={audio_file}"], FakeBackend()),
+        "duration_bad_audio": (
+            [audio_file, "--duration"],
+            FakeBackend(audio_error=FakeAudioError(f"Invalid data found: '{audio_file}'")),
+        ),
     }
 
 
@@ -62,6 +66,7 @@ def scenarios(audio_file, models_dir, out_dir):
         "apostrophe_choice",
         "apostrophe_float",
         "abbreviated_option",
+        "duration_bad_audio",
     ],
 )
 def test_no_path_or_name_in_output(name, audio_file, models_dir, tmp_path):

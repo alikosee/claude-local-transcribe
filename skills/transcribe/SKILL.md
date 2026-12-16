@@ -59,9 +59,11 @@ exit code 3 or 4. Then do step 3 and run step 4 again.
    - `<python> "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" model <model> --data-dir "${CLAUDE_PLUGIN_DATA}"`
 3. Show the user what they print: the packages, the model, its size and its source. Ask for an
    explicit yes. If the answer is not yes, stop.
-4. After yes, run the `env` command with `--yes` (same Python). Then run the `model` command and
-   `check <model> --data-dir "${CLAUDE_PLUGIN_DATA}"` with the environment's Python. The model
-   command takes `--yes`; check does not.
+4. After yes, run the `env` command with `--yes` and the Bash tool's longest timeout (600000 ms),
+   with the same Python. Run the `model` command in the background, with `--yes` and the
+   environment's Python: a large model can take longer than 10 minutes to download. Wait until
+   it finishes; if it stopped before the end, run it again. Then run
+   `check <model> --data-dir "${CLAUDE_PLUGIN_DATA}"` with the environment's Python.
 5. If a step fails, show its error and stop. Troubleshooting is in `reference.md`.
 
 ### 4. Transcribe
@@ -75,11 +77,13 @@ the user's options after it:
 
 - Run the command on its own. Join no other command to it: no `;`, `&&` or `|`, and do not echo
   the exit code. The Bash tool reports it.
-- Use the Bash tool's longest timeout (600000 ms). On a CPU, large models can take longer than
-  the recording itself.
-- For a recording longer than about 10 minutes, ask the user for an output folder, add
-  `--out "<folder>"`, run the command in the background, and read the written file when it
-  finishes. Printed output that long can be cut off.
+- First run it with `--duration` as the only option. It prints `audio: MM:SS` (or `H:MM:SS`)
+  in about a second, without loading a model.
+- If the recording is longer than 5 minutes, or the length is unknown, ask the user for an
+  output folder, add `--out "<folder>"` and run the command in the background. When it
+  finishes, read `<folder>/<audio file name without its extension>.<format>`. A long run can
+  pass the tool's timeout, and long printed output can be cut off.
+- Otherwise run it in the foreground with the Bash tool's longest timeout (600000 ms).
 - Without `--out`, the transcript is printed and nothing is written to disk.
 
 ### 5. Handle errors
