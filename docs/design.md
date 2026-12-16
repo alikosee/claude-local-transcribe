@@ -140,6 +140,10 @@ kaydın süresi, dil, model, cihaz, hassasiyet.
 - (5) Python 3.12 ve 3.13: kilit dosyasından kurulum CI'da denenir (`lock.yml`); modelle çalıştırma denenmedi.
 - (6) faster-whisper 1.2.1 Requires-Dist: `ctranslate2<5,>=4.0`, `huggingface-hub>=0.21`, `tokenizers<1,>=0.13`,
   `onnxruntime<2,>=1.14`, `av>=11`, `tqdm` (PyPI JSON). Kilitlenmiş tam liste: `requirements.lock`, 28 paket.
+- (7) İlk CI çalıştırması (2026-12-15, commit `f805b43`, GitHub Actions sayfasından okundu): `lint`, `validate`,
+  `unit` (ubuntu-26.04, windows-2025) ve `install` (ubuntu-26.04 ve windows-2025; Python 3.11, 3.12, 3.13) geçti.
+  macOS-26 işleri hiç başlamadı: "The job was not acquired by Runner of type hosted even after multiple attempts";
+  GitHub, macOS arm64 makinelerinde kapasite sıkıntısı bildirdi. macOS test edilmedi.
 - (1) ve (2) `docs/benchmarks.md` dosyasındadır.
 
 ---
@@ -364,13 +368,16 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 - 2026-12-15 — **P2. Intel Mac desteklenmez.** onnxruntime 1.24.1'den beri macOS x86_64 tekerleği yayımlamıyor.
 - 2026-12-15 — **P3. Python 3.11–3.13.** Modelli testler 3.11 ile; 3.12 ve 3.13 CI'da kurulum ve birim testleriyle.
 - 2026-12-15 — **Ekran kartı:** 1.0'da CUDA Toolkit kurulmaz; ekran kartı "denendi, test edilmedi" diye yazılır (§4).
+- 2026-12-16 — **macOS CI:** depo public olana kadar macOS işleri yeniden çalıştırılmaz; o zamana kadar macOS
+  "henüz test edilmedi" diye yazılır (§4 madde 7). İşler CI'da kalır. Geliştirme ve ölçüm Windows'ta sürer.
 
 ---
 
 ## 11. Kabul ölçütleri (sürüm 1.0.0)
 
 - [ ] `claude plugin validate` hatasız geçer.
-- [ ] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer.
+- [ ] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer. macOS, depo public olunca denenir
+  (§10, 2026-12-16).
 - [ ] Bütünleşik test ağ engelliyken geçer.
 - [ ] Çıktıda ve hata mesajlarında dosya yolu ya da adı yoktur (test kanıtlı).
 - [ ] Kurulum yalnız kilit dosyasından yapılır; karma uyuşmazsa durur.
