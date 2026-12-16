@@ -9,7 +9,9 @@ tests must be release quality.
 - `docs/design.md` is the single source of truth: scope, architecture, decisions (§10), acceptance criteria (§11).
   Read the relevant sections before any task.
 - When a decision is made or a value is measured, update `docs/design.md` in the same change.
-- Current phase: **implementation** of `docs/plans/2026-12-15-v1-implementation.md` on branch `feat/v1.0.0`.
+- Current phase: **1.0.0 is on `main`** (plan `docs/plans/2026-12-15-v1-implementation.md` is done; review in
+  `docs/review-1.0.0.md`). Next: the maintainer makes the repository public, then macOS returns to CI
+  (`docs/design.md` §10).
 
 ## Workflow
 

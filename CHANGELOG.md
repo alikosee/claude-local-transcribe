@@ -27,3 +27,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Privacy tests: no path or file name in output or errors, no network calls while transcribing.
 - CI: lint, unit tests on Windows and Linux, plugin validation, lock installation on Windows and
   Linux with three Python versions. macOS jobs are paused until a macOS runner is available.
+
+[Unreleased]: https://github.com/alikosee/claude-local-transcribe/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v1.0.0

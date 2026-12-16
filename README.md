@@ -1,5 +1,7 @@
 # local-transcribe
 
+[![test](https://github.com/alikosee/claude-local-transcribe/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alikosee/claude-local-transcribe/actions/workflows/test.yml)
+
 A Claude Code plugin that transcribes audio files on your own computer with
 [faster-whisper](https://github.com/SYSTRAN/faster-whisper). After a one-time setup it works
 fully offline: **your audio never leaves your machine.**

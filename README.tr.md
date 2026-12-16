@@ -1,5 +1,7 @@
 # local-transcribe
 
+[![test](https://github.com/alikosee/claude-local-transcribe/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alikosee/claude-local-transcribe/actions/workflows/test.yml)
+
 Ses kayıtlarını [faster-whisper](https://github.com/SYSTRAN/faster-whisper) ile kendi
 bilgisayarınızda yazıya çeviren bir Claude Code eklentisi. Bir kerelik kurulumdan sonra tamamen
 çevrimdışı çalışır: **kaydınız bilgisayarınızdan çıkmaz.**

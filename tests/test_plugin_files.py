@@ -140,3 +140,22 @@ def test_reference_lists_every_exit_code():
     text = REFERENCE.read_text(encoding="utf-8")
     for code in range(7):
         assert f"| {code} |" in text
+
+
+def test_readmes_show_the_ci_badge_of_main():
+    badge = (
+        "[![test](https://github.com/alikosee/claude-local-transcribe/actions/workflows/"
+        "test.yml/badge.svg?branch=main)]"
+        "(https://github.com/alikosee/claude-local-transcribe/actions/workflows/test.yml)"
+    )
+    for name in ("README.md", "README.tr.md"):
+        assert badge in (ROOT / name).read_text(encoding="utf-8"), name
+
+
+def test_changelog_links_the_version_to_its_tag():
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    version = local_transcribe.__version__
+    assert (
+        f"[{version}]: https://github.com/alikosee/claude-local-transcribe/releases/tag/v{version}"
+        in text
+    )
