@@ -7,6 +7,8 @@ described in ../reference.md.
 import sys
 from pathlib import Path
 
+# Keep the plugin folder unchanged: no __pycache__ next to the scripts.
+sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from local_transcribe.cli import main  # noqa: E402

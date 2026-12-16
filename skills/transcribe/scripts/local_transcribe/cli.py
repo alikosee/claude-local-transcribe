@@ -104,8 +104,8 @@ def main(
     os.environ.update(OFFLINE_ENV)
     stdout = stdout or sys.stdout
     stderr = stderr or sys.stderr
-    _use_utf8(stdout)
-    _use_utf8(stderr)
+    use_utf8(stdout)
+    use_utf8(stderr)
     args_list = list(sys.argv[1:] if argv is None else argv)
     try:
         return _run(args_list, backend, stdout)
@@ -168,7 +168,7 @@ def _file_exists() -> TranscribeError:
     )
 
 
-def _use_utf8(stream: TextIO) -> None:
+def use_utf8(stream: TextIO) -> None:
     """Windows consoles use a legacy code page that cannot encode → ⟨ ⟩ or Turkish letters."""
     reconfigure = getattr(stream, "reconfigure", None)
     if reconfigure is None:

@@ -1,4 +1,5 @@
 import io
+import os
 import socket
 import subprocess
 import sys
@@ -185,3 +186,33 @@ def test_setup_script_help_runs_from_any_directory(tmp_path):
         encoding="utf-8",
     )
     assert result.returncode == 0 and "env" in result.stdout and "model" in result.stdout
+
+
+def test_setup_output_survives_a_cp1252_console(tmp_path):
+    # Final review: the dry run prints the data folder, which holds the user's profile name.
+    raw = io.BytesIO()
+    stdout = io.TextIOWrapper(raw, encoding="cp1252")
+    data_dir = tmp_path / "Kullanıcı Şükrü"
+    code = install.main(
+        ["model", "small", "--data-dir", str(data_dir)], stdout=stdout, stderr=io.StringIO()
+    )
+    stdout.flush()
+    assert code == 0
+    assert "Kullanıcı Şükrü" in raw.getvalue().decode("utf-8")
+
+
+@pytest.mark.parametrize("script", ["transcribe.py", "setup_env.py"])
+def test_entry_scripts_write_no_bytecode(tmp_path, script):
+    # The plugin folder must stay unchanged: nothing is written under ${CLAUDE_PLUGIN_ROOT}.
+    import shutil
+
+    copy = tmp_path / "scripts"
+    shutil.copytree(SCRIPT.parent, copy, ignore=shutil.ignore_patterns("__pycache__"))
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONDONTWRITEBYTECODE"}
+    subprocess.run(
+        [sys.executable, str(copy / script), "--help"],
+        capture_output=True,
+        check=True,
+        env=env,
+    )
+    assert list(copy.rglob("__pycache__")) == []

@@ -21,6 +21,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TextIO
 
+from .cli import use_utf8
 from .engine import Backend, FasterWhisperBackend, model_path
 from .errors import ExitCode, TranscribeError
 from .models import ALLOW_PATTERNS, MODELS, human_size
@@ -64,6 +65,8 @@ def main(
 ) -> int:
     stdout = stdout or sys.stdout
     stderr = stderr or sys.stderr
+    use_utf8(stdout)
+    use_utf8(stderr)
     parser = _parser()
     try:
         args = parser.parse_args(list(sys.argv[1:] if argv is None else argv))
