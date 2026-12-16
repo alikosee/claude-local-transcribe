@@ -1,6 +1,6 @@
 {
   "name": "local-transcribe",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Transcribe audio files on your own computer with faster-whisper. Offline after setup: your audio never leaves your machine.",
   "author": {
     "name": "alikosee",

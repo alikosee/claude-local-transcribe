@@ -31,6 +31,11 @@ def test_plugin_json_fields():
     assert data["repository"] == "https://github.com/alikosee/claude-local-transcribe"
 
 
+def test_changelog_has_an_entry_for_the_version():
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"\n## [{local_transcribe.__version__}] - " in text
+
+
 def test_marketplace_lists_plugin_with_same_name():
     data = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text(encoding="utf-8"))
     assert data["name"] == "local-transcribe"
