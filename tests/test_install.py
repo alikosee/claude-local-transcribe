@@ -99,8 +99,8 @@ def test_model_yes_calls_downloader_with_pinned_revision(tmp_path):
         calls.append(kwargs)
         target = Path(kwargs["local_dir"])
         target.mkdir(parents=True, exist_ok=True)
-        (target / "config.json").write_text("{}", encoding="utf-8")
-        (target / "model.bin").write_bytes(b"\0")
+        for file in ("config.json", "model.bin", "tokenizer.json", "vocabulary.txt"):
+            (target / file).write_bytes(b"{}")
         return str(target)
 
     code, out = call(["model", "small", "--data-dir", tmp_path, "--yes"], downloader=downloader)

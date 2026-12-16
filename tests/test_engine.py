@@ -60,11 +60,28 @@ def test_model_path_missing(models_dir):
     assert "large-v3" in e.value.message
 
 
-def test_model_path_incomplete(models_dir):
-    (models_dir / "small" / "model.bin").unlink()
+@pytest.mark.parametrize(
+    ("name", "missing"),
+    [
+        ("small", "model.bin"),
+        ("small", "config.json"),
+        # Without tokenizer.json faster-whisper 1.2.1 fetches a tokenizer from the network.
+        ("small", "tokenizer.json"),
+        ("small", "vocabulary.txt"),
+        # turbo and large-v3 use 128 mel bins; without this file faster-whisper assumes 80.
+        ("turbo", "preprocessor_config.json"),
+    ],
+)
+def test_model_path_incomplete(models_dir, name, missing):
+    (models_dir / name / missing).unlink()
     with pytest.raises(TranscribeError) as e:
-        model_path(models_dir, "small")
+        model_path(models_dir, name)
     assert e.value.code is ExitCode.NO_MODEL
+
+
+def test_model_path_accepts_vocabulary_json(models_dir):
+    assert (models_dir / "turbo" / "vocabulary.json").is_file()
+    assert model_path(models_dir, "turbo") == models_dir / "turbo"
 
 
 def test_transcribe_file_maps_fields(audio_file, models_dir):

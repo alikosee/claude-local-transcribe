@@ -91,9 +91,24 @@ def default_models_dir() -> Path | None:
     return Path(sys.prefix).parent / "models"
 
 
+# faster-whisper 1.2.1 (WhisperModel.__init__) fetches a tokenizer from the network when
+# tokenizer.json is missing, and assumes 80 mel bins when preprocessor_config.json is missing.
+# turbo and large-v3 use 128 and ship that file; the other pinned commits do not have it.
+REQUIRED_FILES: tuple[str, ...] = ("config.json", "model.bin", "tokenizer.json")
+NEEDS_PREPROCESSOR_CONFIG = frozenset({"turbo", "large-v3"})
+
+
+def _complete(path: Path, name: str) -> bool:
+    required = list(REQUIRED_FILES)
+    if name in NEEDS_PREPROCESSOR_CONFIG:
+        required.append("preprocessor_config.json")
+    has_vocabulary = any((path / f"vocabulary.{ext}").is_file() for ext in ("txt", "json"))
+    return has_vocabulary and all((path / file).is_file() for file in required)
+
+
 def model_path(models_dir: Path, name: str) -> Path:
     path = models_dir / name
-    if not ((path / "config.json").is_file() and (path / "model.bin").is_file()):
+    if not _complete(path, name):
         raise TranscribeError(
             ExitCode.NO_MODEL,
             f"model '{name}' is not installed in the models directory; "

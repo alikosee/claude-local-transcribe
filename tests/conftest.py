@@ -166,13 +166,27 @@ class FakeBackend:
 
 @pytest.fixture
 def models_dir(tmp_path):
-    """A models directory holding fake 'small' and 'turbo' (the default) models."""
+    """A models directory holding fake 'small' and 'turbo' (the default) models.
+
+    The file sets match the real pinned commits: small has vocabulary.txt and no
+    preprocessor_config.json; turbo has vocabulary.json and preprocessor_config.json.
+    """
     root = tmp_path / "data" / "models"
-    for name in ("small", "turbo"):
+    files = {
+        "small": ("config.json", "model.bin", "tokenizer.json", "vocabulary.txt"),
+        "turbo": (
+            "config.json",
+            "model.bin",
+            "tokenizer.json",
+            "vocabulary.json",
+            "preprocessor_config.json",
+        ),
+    }
+    for name, names in files.items():
         folder = root / name
         folder.mkdir(parents=True)
-        (folder / "config.json").write_text("{}", encoding="utf-8")
-        (folder / "model.bin").write_bytes(b"\0")
+        for file in names:
+            (folder / file).write_bytes(b"{}")
     return root
 
 

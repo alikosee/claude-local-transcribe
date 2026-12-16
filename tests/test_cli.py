@@ -192,8 +192,14 @@ def test_entry_script_runs_from_any_directory(tmp_path):
 def test_entry_script_without_faster_whisper_exits_3(tmp_path, audio_file):
     models = tmp_path / "m" / "turbo"
     models.mkdir(parents=True)
-    (models / "config.json").write_text("{}", encoding="utf-8")
-    (models / "model.bin").write_bytes(b"\0")
+    for file in (
+        "config.json",
+        "model.bin",
+        "tokenizer.json",
+        "vocabulary.json",
+        "preprocessor_config.json",
+    ):
+        (models / file).write_bytes(b"{}")
     result = subprocess.run(
         [sys.executable, str(SCRIPT), str(audio_file), "--models-dir", str(models.parent)],
         capture_output=True,
