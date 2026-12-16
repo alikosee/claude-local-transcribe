@@ -374,6 +374,14 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 - 2026-12-15 — **P2. Intel Mac desteklenmez.** onnxruntime 1.24.1'den beri macOS x86_64 tekerleği yayımlamıyor.
 - 2026-12-15 — **P3. Python 3.11–3.13.** Modelli testler 3.11 ile; 3.12 ve 3.13 CI'da kurulum ve birim testleriyle.
 - 2026-12-15 — **Ekran kartı:** 1.0'da CUDA Toolkit kurulmaz; ekran kartı "denendi, test edilmedi" diye yazılır (§4).
+- 2026-12-16 — **Windows'ta izin sorulmadan çeviri: Bash aracı.** Uçtan uca denemede (Claude Code 2.1.346, Git Bash
+  kurulu Windows) Claude çeviri komutunu PowerShell aracıyla çalıştırdı ve izin soruldu. `claude -p` ile izin soran
+  modda denendi: `PowerShell(& "${CLAUDE_PLUGIN_DATA}/…" *)` ve `PowerShell("${CLAUDE_PLUGIN_DATA}/…" *)` kuralları
+  komut birebir uyduğu halde eşleşmedi (belgeler değişkenlerin yalnız Bash kurallarında yerine konduğunu yazıyor,
+  code.claude.com/docs/en/skills). SKILL.md artık çeviriyi Windows'ta da Bash aracıyla, başka komut eklemeden
+  çalıştırır; denemede izin sorulmadı. Kurulumu dosya okuyarak denetlemek de (veri klasörü çalışma klasörü dışında)
+  izin istiyordu; artık önce çeviri denenir, çıkış kodu 3 ya da 4 ise kurulum adımına geçilir. Git Bash olmayan
+  Windows denenmedi; README orada izin sorulacağını yazar.
 - 2026-12-16 — **macOS CI:** depo public olana kadar macOS işleri yeniden çalıştırılmaz; o zamana kadar macOS
   "henüz test edilmedi" diye yazılır (§4 madde 7). macOS-26, `test.yml` ve `lock.yml` matrislerinden geçici olarak
   çıkarıldı; public olunca geri eklenir (`tests/test_workflows.py` bu durumu sabitler). Geliştirme ve ölçüm
@@ -390,8 +398,8 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 - [ ] Çıktıda ve hata mesajlarında dosya yolu ya da adı yoktur (test kanıtlı).
 - [ ] Kurulum yalnız kilit dosyasından yapılır; karma uyuşmazsa durur.
 - [ ] README'deki her performans sayısının ölçüm koşulu yazılıdır; ölçülmemiş sayı yoktur.
-- [ ] Kullanıcının kendi Türkçe kaydı doğru yazıya çevrilir ve kullanıcı metni onaylar. Kaydın kendisi ve metni depoya
-  girmez.
+- [x] Kullanıcının kendi Türkçe kaydı doğru yazıya çevrilir ve kullanıcı metni onaylar. Kaydın kendisi ve metni depoya
+  girmez. (2026-12-16: Claude Code içinde `/local-transcribe:transcribe` ile turbo; kullanıcı onayladı.)
 - [ ] Bağımsız bir kod incelemesi yapılmış, bulgular giderilmiş ya da gerekçesiyle kaydedilmiştir.
 
 ---

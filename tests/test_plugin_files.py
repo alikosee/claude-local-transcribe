@@ -73,6 +73,29 @@ def test_skill_runs_commands_exactly_as_allowed():
         assert command in text
 
 
+def test_skill_runs_transcription_with_the_bash_tool_on_every_system():
+    # Task 10 end-to-end run: Claude Code on Windows picked the PowerShell tool, which the Bash
+    # rules do not cover, and a PowerShell rule with ${CLAUDE_PLUGIN_DATA} matched nothing.
+    _, body = front_matter(SKILL)
+    text = "\n".join(body)
+    assert "with the Bash tool, also on Windows" in text
+
+
+def test_skill_forbids_joining_other_commands_to_the_transcription():
+    # Every subcommand of a compound command must match a rule, so a trailing
+    # `; "exit=$LASTEXITCODE"` brought the permission prompt back.
+    _, body = front_matter(SKILL)
+    assert "Join no other command to it" in "\n".join(body)
+
+
+def test_skill_checks_setup_by_running_not_by_reading_files():
+    # Reading the data folder (outside the working folder) asked for permission every time.
+    _, body = front_matter(SKILL)
+    text = "\n".join(body)
+    assert "Do not read or list the data folder" in text
+    assert "exit code 3 or 4" in text
+
+
 def test_reference_lists_every_exit_code():
     text = REFERENCE.read_text(encoding="utf-8")
     for code in range(7):

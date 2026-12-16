@@ -39,10 +39,12 @@ If `$ARGUMENTS` names no audio file, ask which file to transcribe and stop. Keep
 user gave (`--model`, `--language`, `--format`, `--device`, `--low-confidence`) for step 4. The
 model is the one in `--model`, otherwise `turbo`.
 
-### 2. Check the setup
+### 2. Try the transcription first
 
-Check that the environment's Python for this system exists, and that
-`${CLAUDE_PLUGIN_DATA}/models/<model>/model.bin` exists. If both exist, go to step 4.
+Do not read or list the data folder to check the setup: it is outside the working folder, so each
+check would ask for permission. Go to step 4 and run the command. The setup is incomplete when
+the shell reports that the environment's Python does not exist, or when the script stops with
+exit code 3 or 4. Then do step 3 and run step 4 again.
 
 ### 3. Set up, only with consent
 
@@ -51,7 +53,7 @@ Check that the environment's Python for this system exists, and that
    is required and stop.
 2. Run the dry runs with that Python. They install and download nothing:
    - `<python> "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" env --data-dir "${CLAUDE_PLUGIN_DATA}"`
-     (skip it if the environment already exists)
+     (skip it when only the model is missing, exit code 4)
    - `<python> "${CLAUDE_SKILL_DIR}/scripts/setup_env.py" model <model> --data-dir "${CLAUDE_PLUGIN_DATA}"`
 3. Show the user what they print: the packages, the model, its size and its source. Ask for an
    explicit yes. If the answer is not yes, stop.
@@ -62,11 +64,15 @@ Check that the environment's Python for this system exists, and that
 
 ### 4. Transcribe
 
-Run exactly one of these, with the audio path in double quotes and the user's options after it:
+Run exactly one of these with the Bash tool, also on Windows: the allowed-tools rules cover only
+the Bash tool, so any other tool asks for permission. Put the audio path in double quotes and
+the user's options after it:
 
 - Windows: `"${CLAUDE_PLUGIN_DATA}/venv/Scripts/python.exe" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" "<audio>" [options]`
 - macOS and Linux: `"${CLAUDE_PLUGIN_DATA}/venv/bin/python" "${CLAUDE_SKILL_DIR}/scripts/transcribe.py" "<audio>" [options]`
 
+- Run the command on its own. Join no other command to it: no `;`, `&&` or `|`, and do not echo
+  the exit code. The Bash tool reports it.
 - Use the Bash tool's longest timeout (600000 ms). On a CPU, large models can take longer than
   the recording itself.
 - For a recording longer than about 10 minutes, ask the user for an output folder, add

@@ -48,6 +48,11 @@ All options and exit codes are in [skills/transcribe/reference.md](skills/transc
 The skill runs only when you call it (`disable-model-invocation: true`); Claude never starts it on
 its own.
 
+The transcription command runs without a permission prompt: the skill allows exactly that
+command, run with Claude Code's Bash tool. Setup commands always ask. This was tested on Windows
+with Git Bash installed. Without Git Bash, Claude Code on Windows has no Bash tool (Claude Code
+documentation, "Tools reference"), so expect a prompt for each transcription.
+
 ## Requirements
 
 | | Minimum | Notes |
@@ -142,6 +147,7 @@ and logs in your user folder.
 | Exit code 5 (audio unreadable) | Check the file plays; convert it to WAV or MP3. |
 | Exit code 6 (device unavailable) | Use `--device cpu`, or install CUDA 12 cuBLAS (see GPU). |
 | Long recording cut off | Use `--out <folder>`; Claude then reads the file. |
+| Permission prompt for the transcription command | Claude ran it with PowerShell or joined another command to it. Allow it once, or ask Claude to run it on its own with the Bash tool. |
 | Wrong language | Pass `--language`, for example `--language tr`. |
 
 ## Development

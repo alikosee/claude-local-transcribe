@@ -48,6 +48,11 @@ Bütün seçenekler ve çıkış kodları
 Skill yalnız siz çağırınca çalışır (`disable-model-invocation: true`); Claude onu kendiliğinden
 başlatmaz.
 
+Çeviri komutu izin sorulmadan çalışır: skill, Claude Code'un Bash aracıyla çalıştırılan yalnız bu
+komuta izin verir. Kurulum komutları her zaman izin ister. Bu, Git Bash kurulu bir Windows'ta
+denendi. Git Bash yoksa Windows'taki Claude Code'da Bash aracı bulunmaz (Claude Code belgeleri,
+"Tools reference"); o durumda her çeviride izin sorulmasını bekleyin.
+
 ## Gereksinimler
 
 | | En düşük | Not |
@@ -142,6 +147,7 @@ kayıtlarını tutabilir.
 | Çıkış kodu 5 (ses okunamadı) | Dosyanın çaldığını denetleyin; WAV ya da MP3'e çevirin. |
 | Çıkış kodu 6 (cihaz yok) | `--device cpu` kullanın ya da CUDA 12 cuBLAS kurun (bkz. Ekran kartı). |
 | Uzun kayıt kesildi | `--out <klasör>` kullanın; Claude dosyayı okur. |
+| Çeviri komutu için izin soruluyor | Claude komutu PowerShell ile çalıştırmış ya da yanına başka bir komut eklemiştir. Bir kez izin verin ya da Claude'dan komutu Bash aracıyla, tek başına çalıştırmasını isteyin. |
 | Yanlış dil | `--language` verin, ör. `--language tr`. |
 
 ## Geliştirme
