@@ -62,7 +62,7 @@ documentation, "Tools reference"), so expect a prompt for each transcription.
 
 | | Minimum | Notes |
 |---|---|---|
-| Operating system | Windows x64, macOS on Apple Silicon (14 or later), Linux x64 | macOS is not yet tested (see below). Intel Macs are not supported: onnxruntime publishes no macOS x86_64 wheel after 1.23.2. |
+| Operating system | Windows x64, macOS on Apple Silicon (14 or later), Linux x64 | On macOS only the CI checks run so far (see below). Intel Macs are not supported: onnxruntime publishes no macOS x86_64 wheel after 1.23.2. |
 | Python | 3.11, 3.12 or 3.13 | Used once to create a separate environment. Your own Python is not changed. |
 | Disk | Environment about 330 MB, plus the model | Environment measured on Windows x64 with Python 3.11: 329.4 MB. |
 | GPU | Not needed | See [GPU](#gpu). |
@@ -73,9 +73,8 @@ documentation, "Tools reference"), so expect a prompt for each transcription.
 | Platform | What is tested |
 |---|---|
 | Windows x64, Python 3.11 | Unit tests, installation from the lock file, and transcription with real models (small, turbo, large-v3) on the CPU |
-| Windows x64, Linux x64 with Python 3.11 | Unit tests in CI |
-| Windows x64, Linux x64 with Python 3.11, 3.12, 3.13 | Installation from the lock file in CI |
-| macOS arm64 | Not yet tested. No macOS runner was available in CI, so the macOS jobs are paused for now. |
+| Windows x64, Linux x64, macOS arm64 with Python 3.11 | Unit tests in CI |
+| Windows x64, Linux x64, macOS arm64 with Python 3.11, 3.12, 3.13 | Installation from the lock file in CI |
 
 Transcription with real models has been run only on Windows. Other combinations install the same
 pinned packages, but their model runs are untested.

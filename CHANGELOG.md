@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- CI runs on macOS (macos-26, arm64) again: unit tests and installation from the lock file pass.
+
 ## [1.0.1] - 2026-12-16
 
 ### Added

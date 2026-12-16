@@ -62,7 +62,7 @@ denendi. Git Bash yoksa Windows'taki Claude Code'da Bash aracı bulunmaz (Claude
 
 | | En düşük | Not |
 |---|---|---|
-| İşletim sistemi | Windows x64, Apple Silicon Mac (macOS 14 ve üstü), Linux x64 | macOS henüz test edilmedi (aşağıya bakın). Intel Mac desteklenmez: onnxruntime 1.23.2'den sonra macOS x86_64 paketi yayımlamıyor. |
+| İşletim sistemi | Windows x64, Apple Silicon Mac (macOS 14 ve üstü), Linux x64 | macOS'ta şimdilik yalnız CI denetimleri çalışıyor (aşağıya bakın). Intel Mac desteklenmez: onnxruntime 1.23.2'den sonra macOS x86_64 paketi yayımlamıyor. |
 | Python | 3.11, 3.12 ya da 3.13 | Bir kez, ayrı bir ortam kurmak için kullanılır. Kendi Python'unuz değişmez. |
 | Disk | Ortam yaklaşık 330 MB, artı model | Ortam Windows x64'te Python 3.11 ile ölçüldü: 329,4 MB. |
 | Ekran kartı | Gerekmez | Bkz. [Ekran kartı](#ekran-kartı). |
@@ -73,9 +73,8 @@ denendi. Git Bash yoksa Windows'taki Claude Code'da Bash aracı bulunmaz (Claude
 | Platform | Ne test edildi |
 |---|---|
 | Windows x64, Python 3.11 | Birim testleri, kilit dosyasından kurulum ve gerçek modellerle (small, turbo, large-v3) işlemcide çeviri |
-| Windows x64, Linux x64; Python 3.11 | CI'da birim testleri |
-| Windows x64, Linux x64; Python 3.11, 3.12, 3.13 | CI'da kilit dosyasından kurulum |
-| macOS arm64 | Henüz test edilmedi. CI'da boş macOS makinesi bulunamadığı için macOS işleri şimdilik durduruldu. |
+| Windows x64, Linux x64, macOS arm64; Python 3.11 | CI'da birim testleri |
+| Windows x64, Linux x64, macOS arm64; Python 3.11, 3.12, 3.13 | CI'da kilit dosyasından kurulum |
 
 Gerçek modelle çeviri yalnız Windows'ta denendi. Diğer bileşimler aynı sabit paketleri kurar,
 ancak modelle çalıştırılmaları test edilmedi.

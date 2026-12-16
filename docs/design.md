@@ -400,7 +400,10 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
   Windows'ta sürer.
 - 2026-12-16 — **Depo public oldu; macOS CI'a döndü.** Kullanıcı depoyu public yaptı (GitHub API, girişsiz:
   `"visibility": "public"`). macos-26, `test.yml` ve `lock.yml` matrislerine geri eklendi; `tests/test_workflows.py`
-  üç işletim sistemini de bekler. macOS sonucu CI'dan okunana kadar README'de "henüz test edilmedi" kalır.
+  üç işletim sistemini de bekler. İlk sonuç (commit `c833df4`, GitHub API'den okundu): `unit (macos-26)` ve
+  `install (macos-26; Python 3.11, 3.12, 3.13)` geçti; diğer bütün işler de geçti. Kilit dosyasındaki onnxruntime
+  1.32.0 macOS için yalnız arm64 tekerleği yayımladığından (P2) kurulumun geçmesi makinenin arm64 olduğunu gösterir.
+  macOS'ta gerçek modelle çeviri denenmedi; README bunu böyle yazar.
 - 2026-12-16 — **Video dosyaları (1.0.0'dan sonra).** faster-whisper 1.2.1 dosyayı PyAV ile açar ve yalnız ilk ses
   akışını çözer (`faster_whisper/audio.py`, `container.decode(audio=0)`); görüntü atlanır. Windows'ta denendi:
   PyAV ile üretilen MP4 (H.264/AAC) ve WebM (VP9/Opus) test videoları (konuşma Windows SAPI ile İngilizce
@@ -415,8 +418,8 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
 ## 11. Kabul ölçütleri (sürüm 1.0.0)
 
 - [x] `claude plugin validate` hatasız geçer. (`--strict`, takip edilen dosyaların temiz kopyasında ve CI'da)
-- [ ] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer. Windows ve Ubuntu geçti; macOS, depo
-  public olunca denenir (§10, 2026-12-16).
+- [x] Bütün birim testleri Windows'ta ve CI'da (Windows, Ubuntu, macOS) geçer. (macOS, depo public olunca geçti;
+  commit `c833df4`, §10, 2026-12-16)
 - [x] Bütünleşik test ağ engelliyken geçer. (Python ağ çağrıları engelli; 7/7 geçti)
 - [x] Çıktıda ve hata mesajlarında dosya yolu ya da adı yoktur (test kanıtlı). (`test_privacy.py`, 15 senaryo)
 - [x] Kurulum yalnız kilit dosyasından yapılır; karma uyuşmazsa durur. (`pip --require-hashes`, test ve CI)
