@@ -398,6 +398,9 @@ yanıtlanan soru tarihiyle "Kapanan kararlar" bölümüne taşınır.
   "henüz test edilmedi" diye yazılır (§4 madde 7). macOS-26, `test.yml` ve `lock.yml` matrislerinden geçici olarak
   çıkarıldı; public olunca geri eklenir (`tests/test_workflows.py` bu durumu sabitler). Geliştirme ve ölçüm
   Windows'ta sürer.
+- 2026-12-16 — **Depo public oldu; macOS CI'a döndü.** Kullanıcı depoyu public yaptı (GitHub API, girişsiz:
+  `"visibility": "public"`). macos-26, `test.yml` ve `lock.yml` matrislerine geri eklendi; `tests/test_workflows.py`
+  üç işletim sistemini de bekler. macOS sonucu CI'dan okunana kadar README'de "henüz test edilmedi" kalır.
 - 2026-12-16 — **Video dosyaları (1.0.0'dan sonra).** faster-whisper 1.2.1 dosyayı PyAV ile açar ve yalnız ilk ses
   akışını çözer (`faster_whisper/audio.py`, `container.decode(audio=0)`); görüntü atlanır. Windows'ta denendi:
   PyAV ile üretilen MP4 (H.264/AAC) ve WebM (VP9/Opus) test videoları (konuşma Windows SAPI ile İngilizce

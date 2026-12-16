@@ -33,13 +33,13 @@ def test_runners_are_pinned_versions():
         assert "-latest" not in text, path.name
 
 
-def test_macos_is_paused_until_the_repository_is_public():
-    # docs/design.md §10, 2026-12-16: no macOS runner was acquired while the repository is
-    # private. Restore macos-26 to both matrices when it is public, and update this test.
+def test_every_supported_os_is_in_the_matrix():
+    # docs/design.md §10, 2026-12-16: macOS was paused while the repository was private and
+    # returned when it became public.
     for path in workflow_files():
         text = path.read_text(encoding="utf-8")
-        assert "os: [ubuntu-26.04, windows-2025]\n" in text, path.name
-        assert "# macOS (macos-26) is paused until the repository is public" in text, path.name
+        assert "os: [ubuntu-26.04, windows-2025, macos-26]\n" in text, path.name
+        assert "paused" not in text, path.name
 
 
 def test_installs_only_from_hashed_locks():
